@@ -22,3 +22,19 @@ test('all generated internal page and asset links resolve',()=>{
  }}}
  walk(root);assert.deepEqual(missing,[]);
 });
+
+test('homepage renders five distinct recent entries inside their own section',()=>{
+ const html=fs.readFileSync('_site/index.html','utf8');
+ const recent=html.split('<div class="recent-list">')[1].split('<aside class="log-sidebar">')[0];
+ const urls=[...recent.matchAll(/<h3><a href="([^"]+)">/g)].map(m=>m[1]);
+ const expected=JSON.parse(fs.readFileSync('_site/search.json')).slice(1,6).map(e=>e.url);
+ assert.deepEqual(urls,expected);
+ assert.equal((html.match(/class="story-card/g)||[]).length,5);
+});
+test('expedition badge and all six channel icons are preserved in the footer',()=>{
+ const footer=fs.readFileSync('_site/index.html','utf8').split('<footer class="site-footer">')[1];
+ assert(footer.includes('Expedition badge:'));
+ for(const icon of ['tiktok','youtube','instagram','x','telegram','rss'])assert(footer.includes('href="#i-'+icon+'"'));
+ assert(footer.includes('mailto:tarf.earth@gmail.com'));
+ assert(footer.includes('href="/cats/"'));
+});

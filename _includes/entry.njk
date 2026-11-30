@@ -2,7 +2,7 @@
 layout: base.njk
 ---
 <main class="wrap reading-page"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ '/' | url }}">Stories</a><span>/</span><a href="{{ '/archive/' | url }}">Archive</a><span>/ {{ file }}</span></nav>
-<header class="reading-heading"><p class="eyebrow">{{ rubric | lower }} · {{ file }}</p><h1>{{ display_title or topic or file }}</h1><div class="reading-meta"><time datetime="{{ declassified | isoDate }}">Published {{ declassified | isoDate }}</time><span>Observation {{ day }}</span>{% if caseFile %}<a href="{{ ('/case/' + caseFile.key + '/') | url }}">{{ caseFile.subject }}</a>{% endif %}</div></header>
+<header class="reading-heading"><div class="reading-file"><p class="eyebrow">{{ rubric | lower }} · {{ file }}</p><span class="stamp small">Declassified</span></div><h1>{{ display_title or topic or file }}</h1><div class="reading-meta"><time datetime="{{ declassified | isoDate }}">Published {{ declassified | isoDate }}</time><span>Observation {{ day }}</span>{% if caseFile %}<a href="{{ ('/case/' + caseFile.key + '/') | url }}">{{ caseFile.subject }}</a>{% endif %}</div></header>
 <article class="reading-body" aria-label="Story">    <div class="body text">
       {% if redact %}{{ content | replace(redact, '<span class="redacted">' + redact + '</span>') | safe }}
       {% else %}{{ content | safe }}{% endif %}

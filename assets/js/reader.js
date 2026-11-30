@@ -1,9 +1,9 @@
 (() => {
   document.documentElement.classList.add('js');
   const theme = document.querySelector('.theme-button');
-  const updateTheme = () => { const dark = document.documentElement.dataset.theme === 'night'; theme.textContent = dark ? 'Light' : 'Dark'; theme.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} reading theme`); document.querySelector('meta[name="theme-color"]').content = dark ? '#101b20' : '#f5f5f1'; };
+  const updateTheme = () => { const dark = document.documentElement.dataset.theme === 'night'; theme.textContent = dark ? 'Paper mode' : 'Night mode'; theme.setAttribute('aria-label', `${dark ? 'Paper mode' : 'Night mode'} — switch to ${dark ? 'light' : 'dark'} reading theme`); document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1016' : '#eeece5'; };
   theme.hidden = false; updateTheme();
-  theme.addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'night' ? 'paper' : 'night'; try {localStorage.setItem('tarf-theme', document.documentElement.dataset.theme);} catch {} updateTheme(); });
+  theme.addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'night' ? 'paper' : 'night'; try {localStorage.setItem('tarf-reading-mode', document.documentElement.dataset.theme);} catch {} updateTheme(); });
   const menu = document.querySelector('.menu-button'), nav = document.querySelector('#site-nav');
   const narrow = matchMedia('(max-width:760px)');
   const closeMenu = () => {nav.classList.remove('open'); menu.setAttribute('aria-expanded','false');};
