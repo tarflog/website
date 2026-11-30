@@ -6,7 +6,8 @@
 
 {% set isFragment = file -%}
 {% set isCase = c.key -%}
-{% set canonical = site.url + ((canonicalPath or page.url) | url) -%}
+{% set pagePath = page.url or '' -%}
+{% set canonical = site.url + ((canonicalPath or pagePath) | url) -%}
 {% set pageDescription = description or site.tagline -%}
 {% set ogimg = ('/assets/fragments/' + (file | lower) + '-og.jpg') if isFragment else (('/assets/fragments/case-' + c.key + '-og.jpg') if isCase else '/assets/img/hero-earth.jpg') -%}
 {% if isFragment and illustration %}{% set ogimg = "/assets/fragments/" + illustration %}{% endif %}
@@ -54,7 +55,7 @@
 <link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}">
 <link rel="stylesheet" href="{{ '/assets/css/navigation.css' | url }}">
 {% if nav == "archive" %}<link rel="stylesheet" href="{{ '/assets/css/archive.css' | url }}">{% endif %}
-{% if '/archive/' in page.url %}<script src="{{ '/assets/js/archive-seo.js' | url }}"></script>{% endif %}
+{% if '/archive/' in pagePath %}<script src="{{ '/assets/js/archive-seo.js' | url }}"></script>{% endif %}
 <script src="{{ '/assets/js/search-index.js' | url }}" defer></script>
 <script src="{{ '/assets/js/reader.js' | url }}" defer></script>
 <script src="{{ '/assets/js/navigation.js' | url }}" defer></script>
@@ -131,7 +132,7 @@
       TARF<span class="brand-dot">·</span>LOG
     </a>
     <nav id="site-nav" aria-label="Main navigation">
-      <a href="{{ '/archive/' | url }}" {% if '/archive/' in page.url or file or c.key %}aria-current="{{ 'page' if page.url == '/archive/' else 'location' }}"{% endif %}><span>Archive</span><small aria-hidden="true">All entries and case files</small></a>
+      <a href="{{ '/archive/' | url }}" {% if '/archive/' in pagePath or file or c.key %}aria-current="{{ 'page' if pagePath == '/archive/' else 'location' }}"{% endif %}><span>Archive</span><small aria-hidden="true">All entries and case files</small></a>
       <a href="{{ '/subject/' | url }}" {% if nav == 'subject' %}aria-current="page"{% endif %}><span>About Tarf</span><small aria-hidden="true">The observer’s dossier</small></a>
       <a href="{{ '/channels/' | url }}" {% if nav == 'channels' %}aria-current="page"{% endif %}><span>Follow</span><small aria-hidden="true">Receive new fragments</small></a>
     </nav>
