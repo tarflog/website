@@ -128,8 +128,7 @@
     </a>
     <nav id="site-nav" aria-label="Main navigation">
       <a href="{{ '/start/' | url }}" {% if nav == 'start' %}aria-current="page"{% endif %}><span>Start here</span><small aria-hidden="true">Three ways into the log</small></a>
-      <a href="{{ '/archive/' | url }}" {% if page.url == '/archive/' or '/archive/entries/' in page.url or file %}aria-current="{{ 'location' if file else 'page' }}"{% endif %}><span>All entries</span><small aria-hidden="true">{{ collections.log.length }} published fragments</small></a>
-      <a href="{{ '/archive/cases/' | url }}" {% if '/archive/cases/' in page.url or c.key %}aria-current="{{ 'location' if c.key else 'page' }}"{% endif %}><span>Case files</span><small aria-hidden="true">Related entries, filed together</small></a>
+      <a href="{{ '/archive/' | url }}" {% if '/archive/' in page.url or file or c.key %}aria-current="{{ 'page' if page.url == '/archive/' else 'location' }}"{% endif %}><span>Archive</span><small aria-hidden="true">All entries and case files</small></a>
       <a href="{{ '/subject/' | url }}" {% if nav == 'subject' %}aria-current="page"{% endif %}><span>About Tarf</span><small aria-hidden="true">The observer’s dossier</small></a>
       <a href="{{ '/channels/' | url }}" {% if nav == 'channels' %}aria-current="page"{% endif %}><span>Follow</span><small aria-hidden="true">Receive new fragments</small></a>
     </nav>
