@@ -1,10 +1,12 @@
 {
   "name": "tarflog-site",
   "private": true,
-  "description": "Tarf — Observation Log. Fragments of a field researcher's log, declassified without explanation.",
+  "description": "Tarf \u2014 Observation Log. Fragments of a field researcher's log, declassified without explanation.",
   "scripts": {
     "build": "eleventy",
-    "serve": "eleventy --serve"
+    "serve": "eleventy --serve",
+    "test": "node --test tests/*.test.cjs",
+    "build:local": "LOCAL_PREVIEW=1 eleventy"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",

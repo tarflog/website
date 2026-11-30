@@ -2,113 +2,13 @@
 layout: base.njk
 nav: log
 permalink: /
-eleventyImport:
-  collections: [log]
-eleventyComputed:
-  description: "The field log of Tarf, a non-human observer stationed on Earth: {{ collections.log.length }} fragments declassified so far, newest first, with the case files they belong to."
+title: Tarf — Notes from a long stay on Earth
+description: "Stories from Tarf, an alien field researcher who has spent four thousand years on Earth. Read a fragment or explore the archive."
 ---
-{% set entries = collections.log %}
-{% set latest = entries[0] %}
-<section class="hero hasimg">
-  {% picture "assets/img/hero-earth.jpg", "", [960, 1280, 1600], "100vw", { "class": "heroimg", "aria-hidden": "true", "fetchpriority": "high" } %}
-  <div class="bgimg" aria-hidden="true"></div>
-  <div class="stampbox"><span class="stamp">Partially Declassified</span></div>
-  <div class="wrap inner">
-    <div>
-      <h1 class="rubric">OBSERVATION LOG — <b>EARTH</b></h1>
-      <p class="counter mono">entries declassified: <em>{{ entries.length }}</em><span class="caret" aria-hidden="true"></span></p>
-      <p class="quote">“{{ site.quotes[entries.length % site.quotes.length] }}”</p>
-      <p class="glyphs">Γ·λ⊢∩⊐⊙∧＋Ĺ·χ∥—Ⅰ⊙Ν
-        <small>SUBJECT SCRIPT · UNTRANSLATED</small>
-      </p>
-      <div class="access">
-        <div class="card corner">
-          <p class="tag">ACCESS NOTE · APPENDED BY THE SUBJECT</p>
-          <p>This log is internal. It becomes public without my participation.
-             A complaint has been filed. The Council has not responded.
-             Since you are reading it anyway: the entries are accurate, the
-             numbering is not sequential, and I will not discuss
-             <span class="redacted">the cats</span>.</p>
-          <span class="sig">— Tarf</span>
-        </div>
-      </div>
-    </div>
-    <div class="constel" aria-label="Home star chart">
-      <svg viewBox="0 0 300 220" width="100%" role="img" aria-label="Beta Cancri star chart">
-        <circle cx="150" cy="110" r="96" fill="none" stroke="var(--line)" stroke-width="1"/>
-        <circle cx="150" cy="110" r="96" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="1 6" opacity=".6"/>
-        <polyline points="70,60 122,84 150,110 196,150" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".55"/>
-        <circle cx="70" cy="60" r="2.4" fill="var(--muted)"/>
-        <circle cx="122" cy="84" r="2" fill="var(--muted)"/>
-        <circle cx="196" cy="150" r="2.6" fill="var(--muted)"/>
-        <circle class="star-dot" cx="150" cy="110" r="6" fill="var(--star)"/>
-        <circle cx="150" cy="110" r="12" fill="none" stroke="var(--star)" stroke-width="1" opacity=".5"/>
-        <text x="168" y="106" font-family="Plex Mono,monospace" font-size="11" letter-spacing="2" fill="var(--text)">β CNC</text>
-        <text x="168" y="122" font-family="Plex Mono,monospace" font-size="8" letter-spacing="1.5" fill="var(--muted)">HOME STAR · 290 LY</text>
-      </svg>
-      <div class="meta"><span>SECTOR 07-K</span><span>FILED AS “THE CRAB”</span></div>
-    </div>
-  </div>
-</section>
-
-<main class="wrap feed">
-
-  {% if latest %}
-  <article class="doc corner latest{% if latest.data.illustration %} illustrated{% endif %}">
-    <div>
-      <div class="file"><span><span class="label">LATEST FRAGMENT</span></span><span class="stamp small">{% if latest.data.rubric == 'RESTRICTED' %}Sealed{% else %}Declassified{% endif %}</span></div>
-      <p class="day"><b>FRAGMENT {{ latest.data.file }}</b> · {{ latest.data.rubric }}</p>
-      <p class="dateline">LOG DAY {{ latest.data.day }}</p>
-      {% if latest.data.illustration %}
-      <figure class="entry-illustration">
-        {% picture "assets/fragments/" + latest.data.illustration, latest.data.illustration_alt or ("Illustration for fragment " + latest.data.file), [400, 800, 1200], "(min-width:901px) 1000px, 100vw", { "loading": "lazy" } %}
-        <figcaption>Illustration{% if latest.data.illustration_caption %} · {{ latest.data.illustration_caption }}{% endif %}</figcaption>
-      </figure>
-      {% endif %}
-      <div class="body">
-        {% if latest.data.redact %}{{ latest.content | replace(latest.data.redact, '<span class="redacted">' + latest.data.redact + '</span>') | safe }}
-        {% else %}{{ latest.content | safe }}{% endif %}
-      </div>
-      <div class="foot"><span>DECLASSIFIED {{ latest.data.declassified | isoDate }}</span><a href="{{ latest.url | url }}">FULL ENTRY →</a></div>
-    </div>
-    {% if not latest.data.illustration %}
-    <a class="poster{% if not latest.data.plate %} noplate{% endif %}" href="{{ latest.url | url }}" aria-label="Open the latest entry">
-      {% if latest.data.plate %}{% picture "assets/fragments/" + (latest.data.file | lower) + "-plate.jpg", "", [400, 800], "(min-width:901px) 300px, 100vw", { "aria-hidden": "true" } %}{% endif %}
-      <span class="rec"><i></i>REC · LOG DAY {{ latest.data.day }}</span>
-      <span class="hudline"><span>FRAGMENT</span><span>{{ latest.data.file }}</span></span>
-    </a>
-    {% endif %}
-  </article>
-  {% endif %}
-
-  <div class="grid">
-    {% for e in entries.slice(1, 12) %}
-    <article class="doc corner {% if e.data.rubric == 'INCIDENT' %}incident{% endif %}{% if e.data.plate and not e.data.illustration %} plated{% endif %}">
-      {% if e.data.plate and not e.data.illustration %}{% picture "assets/fragments/" + (e.data.file | lower) + "-plate.jpg", "", [400, 800], "(min-width:901px) 520px, 100vw", { "class": "plate", "aria-hidden": "true", "loading": "lazy" } %}{% endif %}
-      {% if e.data.rubric == 'RESTRICTED' %}<span class="stamp small stamp-over">Sealed</span>{% endif %}
-      {% if e.data.incident %}<div class="file"><span>INCIDENT № {{ e.data.incident | pad2 }}</span></div>{% endif %}
-      <p class="day"><b>FRAGMENT {{ e.data.file }}</b> · {{ e.data.rubric }}</p>
-      <p class="dateline">LOG DAY {{ e.data.day }}</p>
-      {% if e.data.illustration %}
-      <figure class="entry-illustration">
-        <a href="{{ e.url | url }}">{% picture "assets/fragments/" + e.data.illustration, e.data.illustration_alt or ("Illustration for fragment " + e.data.file), [400, 800, 1200], "(min-width:901px) 520px, 100vw", { "loading": "lazy" } %}</a>
-        <figcaption>Illustration{% if e.data.illustration_caption %} · {{ e.data.illustration_caption }}{% endif %}</figcaption>
-      </figure>
-      {% endif %}
-      {% set lede = e.content | striptags | truncate(180) %}
-      <div class="body">
-        <p>{% if e.data.redact %}{{ lede | replace(e.data.redact, '<span class="redacted">' + e.data.redact + '</span>') | safe }}{% else %}{{ lede | safe }}{% endif %}</p>
-      </div>
-      <div class="foot"><span>DECLASSIFIED {{ e.data.declassified | isoDate }}</span><a href="{{ e.url | url }}">FULL ENTRY →</a></div>
-    </article>
-    {% endfor %}
-
-    <figure class="photo-doc">
-      {% picture "assets/img/evidence-queue.jpg", "Surveillance photo: a queue at a coffee kiosk; one very tall figure stands unnoticed among the people.", [800, 1200], "(min-width:901px) 520px, 100vw", { "loading": "lazy" } %}
-      <span class="stamp small">Appendix</span>
-      <figcaption class="cap"><span>SURVEILLANCE APPENDIX · TL-0012-A</span><span>NO WITNESS REPORTS</span></figcaption>
-    </figure>
-  </div>
-
-  <p class="registry-link mono"><a href="{{ '/archive/' | url }}">FULL REGISTRY — ALL {{ entries.length }} DECLASSIFIED FRAGMENTS →</a></p>
-</main>
+<main class="wrap home">
+<section class="hero-editorial"><div class="hero-copy"><p class="eyebrow">The observation log · Earth</p><h1>Four thousand years.<br><em>Still taking notes.</em></h1><p class="intro">I’m Tarf. Field researcher. Not from here.<br>My assignment on Earth was described as limited. These are some of my observations.</p><div class="actions"><a class="button" href="{{ '/log/tl-0619/' | url }}">Start reading</a><a class="button secondary" href="{{ '/archive/' | url }}">Explore the archive</a></div><a class="quiet-link" href="#latest">Already acquainted? Read the latest</a></div>
+<figure class="hero-art">{% picture "assets/fragments/tl-3908-illustration.jpg", "Tarf rests in a sailboat at sunset, his notebook put aside.", [600,1000,1400], "(min-width:900px) 52vw, 100vw", {"fetchpriority":"high"} %}<figcaption><span>From the field</span><a href="{{ '/log/tl-3908/' | url }}">A day under sail</a></figcaption></figure></section>
+<section class="section" id="start"><div class="section-heading"><div><p class="eyebrow">A few introductions</p><h2>Begin anywhere.</h2></div><p>Three fragments. Different sides of the observer.<br>No particular reading order required.</p></div><div class="story-grid introductions">{% for e in collections.log | selectedStories(editorial.start) %}{% set compact = true %}{% include "story-card.njk" %}{% endfor %}</div></section>
+<section class="section" id="latest"><div class="section-heading"><div><p class="eyebrow">Recently declassified</p><h2>Fresh from the notebook.</h2></div><a class="read-link" href="{{ '/archive/?view=entries' | url }}">All {{ collections.log.length }} entries</a></div><div class="story-grid latest-grid">{% for e in collections.log.slice(0,6) %}{% set compact = false %}{% include "story-card.njk" %}{% endfor %}</div></section>
+<section class="section"><div class="section-heading"><div><p class="eyebrow">Follow a thread</p><h2>Some matters recur.</h2></div><a class="read-link" href="{{ '/archive/' | url }}">Browse all topics</a></div><div class="topic-grid">{% for key in editorial.featuredTopics %}{% for c in casePages %}{% if c.key == key %}<a class="topic-card" href="{{ ('/case/' + c.key + '/') | url }}"><span class="eyebrow">{{ (collections.log | inCase(c)).length }} entries</span><h3>{{ c.subject }}</h3><p>{{ c.note or 'Observations collected under one subject.' }}</p></a>{% endif %}{% endfor %}{% endfor %}</div></section>
+{% include "follow.njk" %}</main>

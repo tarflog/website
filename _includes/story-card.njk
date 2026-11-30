@@ -1,0 +1,5 @@
+<article class="story-card{% if compact %} compact{% endif %}">
+{% if not compact and e.data.illustration %}<a class="story-image" href="{{ e.url | url }}" tabindex="-1" aria-hidden="true">{% picture "assets/fragments/" + e.data.illustration, "", [400,800], "(min-width:900px) 360px, 100vw", {"loading":"lazy"} %}</a>{% endif %}
+<div class="story-copy"><p class="eyebrow">{{ e.data.rubric | lower }} <span>· {{ e.data.file }}</span></p>
+<h3><a href="{{ e.url | url }}">{{ e | storyTitle }}</a></h3><p>{{ e | storyExcerpt }}</p>
+<a class="read-link" href="{{ e.url | url }}" aria-label="Read {{ e | storyTitle }}">Read entry</a></div></article>

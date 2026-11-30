@@ -1,3 +1,4 @@
+const { isPublished } = require("../../lib/published");
 const summarize = (raw, limit = 155) => {
   const text = String(raw || "").replace(/\s+/g, " ").trim();
   if (text.length <= limit) return text;
@@ -35,10 +36,10 @@ module.exports = {
     },
     description: (data) => data.description || summarize(data.page.rawInput),
     permalink: (data) =>
-      new Date(data.declassified) <= new Date()
+      isPublished(data)
         ? `/log/${data.page.fileSlug}/`
         : false,
     eleventyExcludeFromCollections: (data) =>
-      new Date(data.declassified) > new Date()
+      !isPublished(data)
   }
 };

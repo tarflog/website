@@ -1,20 +1,7 @@
 ---
 layout: base.njk
 nav: channels
-title: Intercept channels — where the log surfaces first
+title: Follow the observation log
 permalink: /channels/
-description: "Where fragments of the observation log surface before the registry: TikTok, YouTube, Instagram, X and Telegram, with the RSS feed and the address for correspondence."
 ---
-<main class="wrap dossier">
-  <div class="head">
-    <h1>INTERCEPT CHANNELS · WHERE THE LOG APPEARS</h1>
-  </div>
-  <table>
-    {% for c in site.channels %}
-    <tr><th>{{ c.label }}</th><td><a class="btn" href="{{ c.url }}" target="_blank" rel="noopener me">{{ c.handle }}</a></td></tr>
-    {% endfor %}
-    <tr><th>SIGNAL ADDRESS</th><td>{{ site.email }}</td></tr>
-    <tr><th>RSS</th><td><a class="btn" href="{{ '/feed.xml' | url }}">/feed.xml</a></td></tr>
-  </table>
-  <p class="selfnote">Fragments leak to these channels first. Letters are rare and concern declassifications only.</p>
-</main>
+<main class="wrap dossier"><header class="page-heading"><p class="eyebrow">Intercept channels</p><h1>Stay within range.</h1><p>The log is released a fragment at a time. Here is where to find the next one.</p></header>{% include "follow.njk" %}<section class="section"><h2>Elsewhere on Earth</h2><p>Find Tarf on these platforms. Formats and updates vary by channel.</p><div class="channel-list">{% for c in site.channels %}{% if c.label != 'TELEGRAM' %}<a href="{{ c.url }}" rel="me"><strong>{{ c.label }}</strong><span>{{ c.handle }}</span></a>{% endif %}{% endfor %}</div></section><section class="section"><h2>Correspondence</h2><p>Questions and declassification requests can be sent by email. This is a contact address, not a mailing-list subscription.</p><a class="read-link" href="mailto:{{ site.email }}">{{ site.email }}</a></section></main>

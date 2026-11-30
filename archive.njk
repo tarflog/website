@@ -1,44 +1,12 @@
 ---
 layout: base.njk
 nav: archive
-title: Registry of declassified fragments
+title: Explore the archive
 permalink: /archive/
-description: "Every declassified fragment of the observation log in one register: file number, rubric, opening line and date of release, with the case files they are filed under."
 ---
-
-<main class="wrap dossier registry">
-  <div class="head">
-    <h1>REGISTRY OF DECLASSIFIED FRAGMENTS</h1>
-    <span class="stamp small">Sheet 1</span>
-  </div>
-  <table>
-    {% for e in collections.log %}
-    <tr>
-      <th><a href="{{ e.url | url }}">{{ e.data.file }}</a></th>
-      <td class="rub">{{ e.data.rubric }}</td>
-
-      <td class="lede"><a href="{{ e.url | url }}">{{ e.content | striptags | truncate(72) | safe }}</a></td>
-      <td class="date">{{ e.data.declassified | isoDate }}</td>
-    </tr>
-    {% endfor %}
-  </table>
-  <p class="selfnote">{{ collections.log.length }} fragments declassified. The numbering is not sequential. This is not an error.</p>
-
-
-  <div class="head sub"><h2>CASE FILES</h2></div>
-  <table class="caselist">
-    {% for c in casePages %}
-    {% set open = 0 %}
-    {% for e in collections.log %}{% for slug in c.fragments %}{% if e.url == ('/log/' + slug + '/') %}{% set open = open + 1 %}{% endif %}{% endfor %}{% endfor %}
-    {% if open %}
-    <tr>
-      <th><a href="{{ ('/case/' + c.key + '/') | url }}">{{ c.subject }}</a></th>
-      <td class="rub">{{ c.status or ("PARTIAL" if c.retention else "OPEN") }}</td>
-      <td class="lede">{{ c.note or '' }}</td>
-      <td class="n">{{ open }} fragment{% if open > 1 %}s{% endif %}</td>
-    </tr>
-    {% endif %}
-    {% endfor %}
-  </table>
-  <p class="selfnote">Files with a retention schedule are marked partial. Material withheld from them may be requested.</p>
-</main>
+<main class="wrap archive-page"><header class="page-heading"><p class="eyebrow">The registry · {{ collections.log.length }} published fragments</p><h1>Follow your curiosity.</h1><p>Find an observation, revisit a subject, or see what has surfaced lately.</p></header>
+<form id="archive-search" class="search-form" role="search" hidden><label for="query">Search the log</label><div class="search-row"><input id="query" name="q" type="search" placeholder="A subject, a remembered phrase, a file number…" autocomplete="off"><button class="button" type="submit">Search</button></div><label for="topic-filter" class="filter-label">Within a topic</label><select id="topic-filter" name="topic"><option value="">All subjects</option>{% for c in casePages %}<option value="{{ c.key }}">{{ c.subject }}</option>{% endfor %}</select><p class="search-hint">Try “Biscuit”, “pyramids” or “TL-1488”.</p></form>
+<div class="archive-tabs"><a href="{{ '/archive/' | url }}" aria-current="page">By topic</a><a href="{{ '/archive/entries/' | url }}">All entries</a></div>
+<div id="search-results" hidden><div class="section-heading"><h2>Search results</h2><button type="button" id="clear-search" class="text-button">Clear search</button></div><p id="result-status" role="status" aria-live="polite"></p><div id="results-list" class="result-list"></div><nav id="result-pages" class="pagination" aria-label="Search result pages"></nav></div>
+<div id="archive-default"><div class="topic-grid">{% for c in casePages %}<a class="topic-card" href="{{ ('/case/' + c.key + '/') | url }}"><span class="eyebrow">{{ (collections.log | inCase(c)).length }} published {% if (collections.log | inCase(c)).length == 1 %}entry{% else %}entries{% endif %}</span><h2>{{ c.subject }}</h2>{% if c.note %}<p>{{ c.note }}</p>{% endif %}</a>{% endfor %}</div><div class="end-note"><h2>Looking for something else?</h2><p>Some observations stand alone. Find them in the complete log.</p><a class="button secondary" href="{{ '/archive/entries/' | url }}">Browse every entry</a></div></div>
+<noscript><p>The topic archive and full entry list work without JavaScript. Enable JavaScript to search the text.</p></noscript></main>

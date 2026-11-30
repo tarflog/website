@@ -15,11 +15,29 @@ eleventyComputed:
 
 <main class="wrap dossier casepage">
   <div class="head">
-    <h1>CASE FILE · {{ (c.topic or c.subject) | upper }}</h1>
+    <h1>{{ c.subject }}</h1>
     <span class="stamp small">{{ c.status or ("Partial" if c.retention else "Open") }}</span>
   </div>
   {% set filedAs = c.subject if c.topic and c.topic != c.subject %}
   {% if filedAs or c.note %}<p class="casenote">{% if filedAs %}FILED AS “{{ filedAs }}”. {% endif %}{{ c.note }}</p>{% endif %}
+  <div class="head sub"><h2>Read the published entries</h2><p>You can read these fragments in any order.</p></div>
+  {% set shown = 0 %}
+  <table class="registry">
+    {% for e in collections.log %}
+      {% for slug in c.fragments %}
+        {% if e.url == ('/log/' + slug + '/') %}
+        {% set shown = shown + 1 %}
+        <tr>
+          <th><a href="{{ e.url | url }}">{{ e.data.file }}</a></th>
+          <td class="rub">{{ e.data.rubric }}</td>
+          <td class="lede"><a href="{{ e.url | url }}"><strong>{{ e | storyTitle }}</strong><br>{{ e | storyExcerpt }}</a></td>
+          <td class="date">{{ e.data.declassified | isoDate }}</td>
+        </tr>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </table>
+  <p class="selfnote">{{ shown }} of {{ c.fragments.length }} fragments in this file are declassified.</p>
 
   {% if c.retention %}
   {% set r = c.retention %}
@@ -47,31 +65,13 @@ eleventyComputed:
   <p class="selfnote">Discrepancies are recorded, not resolved.</p>
   {% endif %}
 
-  <div class="head sub"><h2>DECLASSIFIED FRAGMENTS</h2></div>
-  {% set shown = 0 %}
-  <table class="registry">
-    {% for e in collections.log %}
-      {% for slug in c.fragments %}
-        {% if e.url == ('/log/' + slug + '/') %}
-        {% set shown = shown + 1 %}
-        <tr>
-          <th><a href="{{ e.url | url }}">{{ e.data.file }}</a></th>
-          <td class="rub">{{ e.data.rubric }}</td>
-          <td class="lede"><a href="{{ e.url | url }}">{{ e.content | striptags | truncate(96) | safe }}</a></td>
-          <td class="date">{{ e.data.declassified | isoDate }}</td>
-        </tr>
-        {% endif %}
-      {% endfor %}
-    {% endfor %}
-  </table>
-  <p class="selfnote">{{ shown }} of {{ c.fragments.length }} fragments in this file are declassified.</p>
 
   <section class="request">
     <p class="tag">FORM 7-C · REQUEST FOR DECLASSIFICATION</p>
     <p>Material withheld from this file may be requested. Requests are logged.
       Most are refused. The refusal is also logged.</p>
-    <a class="btn" href="mailto:{{ site.email }}?subject={{ ('Declassification request — ' + c.subject) | urlencode }}&amp;body={{ ('Case: ' + c.subject + '\nRequested: ') | urlencode }}">File a request</a>
+    <a class="btn" href="mailto:{{ site.email }}?subject={{ ('Declassification request — ' + c.subject) | urlencode }}&amp;body={{ ('Case: ' + c.subject + '\nRequested: ') | urlencode }}">Request by email</a>
   </section>
 
-  <p class="registry-link"><a href="{{ '/archive/' | url }}">← ALL DECLASSIFIED FRAGMENTS</a></p>
+  <p class="registry-link"><a href="{{ '/archive/' | url }}">Explore other topics</a></p>
 </main>

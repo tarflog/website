@@ -1,3 +1,4 @@
+const { isPublished } = require("./lib/published");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -67,6 +68,16 @@ module.exports = async function (cfg) {
   cfg.addPassthroughCopy({ "assets": "assets" });
   cfg.addPassthroughCopy("CNAME");
 
+  cfg.addFilter("storyTitle", e => e.data.display_title || e.data.topic || e.data.file);
+  cfg.addFilter("storyExcerpt", e => {
+    if (e.data.excerpt) return e.data.excerpt;
+    const text = String(e.data.page.rawInput || "").replace(/<[^>]*>/g, "").replace(/\s+/g," ").trim();
+    return text.length <= 160 ? text : text.slice(0,160).replace(/\s+\S*$/, "") + "…";
+  });
+  cfg.addFilter("otherStories", (entries, url) => entries.filter(e => e.url !== url).slice(0,3));
+  cfg.addFilter("inCase", (entries, c) => entries.filter(e => c.fragments.includes(e.page.fileSlug)));
+  cfg.addFilter("selectedStories", (entries, ids) => ids.map(id => entries.find(e => e.page.fileSlug === id)).filter(Boolean));
+  cfg.addFilter("searchIndex", entries => entries.map(e => ({url:e.url, file:e.data.file, title:e.data.display_title || e.data.topic || e.data.file, text:String(e.data.page.rawInput || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(), date:new Date(e.data.declassified).toISOString().slice(0,10), cases:Object.keys(e.data.cases || {}).filter(k => e.data.cases[k].fragments.includes(e.page.fileSlug))})));
   cfg.addFilter("dayNum", (n) => String(n).padStart(4, "0"));
   cfg.addFilter("pad2", (n) => String(n).padStart(2, "0"));
   cfg.addFilter("isoDate", (d) => new Date(d).toISOString().slice(0, 10));
@@ -76,7 +87,7 @@ module.exports = async function (cfg) {
     const now = new Date();
     return api
       .getFilteredByGlob("content/log/*.md")
-      .filter((p) => new Date(p.data.declassified) <= now)
+      .filter((p) => isPublished(p.data, now))
       .sort((a, b) => new Date(b.data.declassified) - new Date(a.data.declassified));
   });
 
