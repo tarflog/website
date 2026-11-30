@@ -16,13 +16,18 @@
       return sorted;
     },
     find(data, query, topic = '') {
-      const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+      const terms = (normalize(query).match(/[\p{L}\p{N}]+/gu) || []);
       const number = normalize(query).replace(/[^a-z0-9]/g, '');
       return data.filter(entry => !topic || (topic === 'standalone' ? !entry.cases.length : entry.cases.includes(topic))).map(entry => {
         const title = normalize(entry.title), body = normalize(entry.text), file = normalize(entry.file);
         const exact = file.replace(/[^a-z0-9]/g, '') === number;
-        const score = exact ? 1000 : terms.every(term => (title + ' ' + body + ' ' + file).includes(term))
-          ? 10 + terms.filter(term => title.includes(term)).length * 20 : 0;
+        const titleWords = title.match(/[\p{L}\p{N}]+/gu) || [];
+        const words = (title + ' ' + body + ' ' + file).match(/[\p{L}\p{N}]+/gu) || [];
+        const exactWords = new Set(words);
+        const allExact = terms.length && terms.every(term => exactWords.has(term));
+        const allPrefixes = terms.every(term => words.some(word => word.startsWith(term)));
+        const score = exact ? 1000 : allExact ? 100 + terms.filter(term => titleWords.includes(term)).length * 20
+          : allPrefixes ? 10 + terms.filter(term => titleWords.some(word => word.startsWith(term))).length * 5 : 0;
         return { entry, score };
       }).filter(result => result.score).sort((a, b) => b.score - a.score).map(result => result.entry);
     }

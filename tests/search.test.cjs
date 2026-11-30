@@ -31,6 +31,14 @@ test('publication order and observation order are independently sortable', () =>
   assert.notEqual(observations[0].url, index[0].url);
   assert.equal(search.sortEntries(oldest, 'newest')[0].date, index[0].date);
 });
+test('whole-word relevance outranks accidental prefixes and accepts pasted quotation marks', () => {
+  const search = searchClient();
+  const results = search.find(index, 'star');
+  const homeStar = results.findIndex(entry => entry.file === 'TL-3480');
+  const childrenStare = results.findIndex(entry => entry.file === 'TL-2660');
+  assert(homeStar >= 0 && childrenStare > homeStar);
+  assert.equal(search.find(index, '“Biscuit”')[0].file, 'TL-1488');
+});
 test('search shares an in-flight index request and retries after failure', async () => {
   let calls = 0;
   const search = searchClient(async () => { calls++; return { ok: calls > 1, json: async () => index }; });

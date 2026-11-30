@@ -41,7 +41,8 @@
     list.replaceChildren(); pages.replaceChildren();
     const filtering = !!(q || selectedTopic || sorting !== 'newest' || params.has('page'));
     results.hidden = !filtering; defaultView.hidden = filtering;
-    if (!filtering) return;
+    if (!filtering) { results.removeAttribute('aria-busy'); document.dispatchEvent(new Event('tarf:results-rendered')); return; }
+    results.setAttribute('aria-busy', 'true');
     status.textContent = 'Searching the log…';
     try {
       const data = await load(); if (run !== generation) return;
@@ -69,11 +70,13 @@
       for (const [label, number] of [['Previous page', current - 1], ['Next page', current + 1]]) {
         if (number < 1 || number > total) continue;
         const link = text('a', label, 'button secondary'), url = new URL(location.href); url.searchParams.set('page', number); link.href = url;
-        link.addEventListener('click', event => { event.preventDefault(); history.pushState(null, '', url); render(); results.scrollIntoView(); });
+        link.addEventListener('click', async event => { event.preventDefault(); history.pushState(null, '', url); await render(); status.tabIndex = -1; status.focus({preventScroll:true}); results.scrollIntoView(); });
         pages.append(link);
       }
     } catch {
       if (run === generation) status.textContent = 'Search could not load. Submit again to retry, or reset the filters to browse the published entries.';
+    } finally {
+      if (run === generation) { results.removeAttribute('aria-busy'); document.dispatchEvent(new Event('tarf:results-rendered')); }
     }
   };
   const navigate = url => {
@@ -92,6 +95,7 @@
   topic.addEventListener('change', () => form.requestSubmit());
   order.addEventListener('change', () => form.requestSubmit());
   document.querySelector('#clear-search').addEventListener('click', () => { navigate(new URL(form.action)); query.focus(); });
+  query.addEventListener('search', () => { if (!query.value.trim()) form.requestSubmit(); });
   window.addEventListener('popstate', render);
   window.addEventListener('pageshow', event => { if (event.persisted) render(); });
   render();

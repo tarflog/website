@@ -14,9 +14,9 @@ eleventyComputed:
 ---
 
 <main class="wrap dossier casepage">
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ '/archive/cases/' | url }}">Case files</a><span>/</span><span aria-current="page">{{ c.subject }}</span></nav>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ '/archive/cases/' | url }}">Case files</a><span>/</span><span aria-current="page">{{ c.topic or c.subject }}</span></nav>
   <div class="head">
-    <h1>{{ c.subject }}</h1>
+    <h1>{{ c.topic or c.subject }}</h1>
     <span class="stamp small">{{ c.status or ("Partial" if c.retention else "Open") }}</span>
   </div>
   {% set filedAs = c.subject if c.topic and c.topic != c.subject %}
@@ -29,7 +29,7 @@ eleventyComputed:
         {% if e.url == ('/log/' + slug + '/') %}
         {% set shown = shown + 1 %}
         <tr>
-          <th><a href="{{ e.url | url }}">{{ e.data.file }}</a></th>
+          <th scope="row">{{ e.data.file }}</th>
           <td class="rub">{{ e.data.rubric }}</td>
           <td class="lede"><a href="{{ e.url | url }}"><strong>{{ e | storyTitle }}</strong><br>{{ e | storyExcerpt }}</a></td>
           <td class="date">{{ e.data.declassified | isoDate }}</td>
@@ -43,26 +43,26 @@ eleventyComputed:
   {% if c.retention %}
   {% set r = c.retention %}
   <table class="retention">
-    <tr><th>{{ r.unit }}</th><td class="st">STATUS</td><td class="nt">NOTE</td></tr>
+    <caption>Retention schedule</caption><thead><tr><th scope="col">{{ r.unit }}</th><th scope="col">STATUS</th><th scope="col">NOTE</th></tr></thead><tbody>
     {% for row in r.rows %}
     <tr class="{% if 'RELEASED' in row.status %}rel{% else %}wh{% endif %}">
-      <th>{{ row.range }}</th>
-      <td class="st">{{ row.status }}</td>
-      <td class="nt">{{ row.note }}</td>
+      <th scope="row"><span class="mobile-table-label" aria-hidden="true">{{ r.unit }}</span>{{ row.range }}</th>
+      <td class="st"><span class="mobile-table-label" aria-hidden="true">Status</span>{{ row.status }}</td>
+      <td class="nt"><span class="mobile-table-label" aria-hidden="true">Note</span>{{ row.note }}</td>
     </tr>
     {% endfor %}
-  </table>
+  </tbody></table>
   <p class="selfnote">{{ r.total }} {{ r.unit | lower }} on file.</p>
   {% endif %}
 
   {% if c.record %}
   <div class="head sub"><h2>YOUR RECORD · THIS FILE</h2></div>
   <table class="twocol">
-    <tr><th>YOUR RECORD</th><td>THIS FILE</td></tr>
+    <thead><tr><th scope="col">YOUR RECORD</th><th scope="col">THIS FILE</th></tr></thead><tbody>
     {% for row in c.record %}
-    <tr><th>{{ row[0] }}</th><td>{{ row[1] }}</td></tr>
+    <tr><th scope="row"><span class="mobile-table-label" aria-hidden="true">Your record</span>{{ row[0] }}</th><td><span class="mobile-table-label" aria-hidden="true">This file</span>{{ row[1] }}</td></tr>
     {% endfor %}
-  </table>
+  </tbody></table>
   <p class="selfnote">Discrepancies are recorded, not resolved.</p>
   {% endif %}
 

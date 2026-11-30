@@ -1,6 +1,6 @@
-<article class="story-card{% if e.data.rubric == 'INCIDENT' %} incident{% elif e.data.rubric == 'RESTRICTED' %} restricted{% endif %}{% if compact %} compact{% endif %}">
+<a href="{{ e.url | url }}" aria-label="{{ e | storyTitle }}" class="story-card{% if e.data.rubric == 'INCIDENT' %} incident{% elif e.data.rubric == 'RESTRICTED' %} restricted{% endif %}{% if compact %} compact{% endif %}">
 {% set cardImage = e.data.illustration or ((e.data.file | lower) + '-plate.jpg' if e.data.plate else '') %}
-{% if not compact and cardImage %}<a class="story-image" href="{{ e.url | url }}" tabindex="-1" aria-hidden="true">{% picture "assets/fragments/" + cardImage, "", [400,800], "(min-width:900px) 360px, 100vw", {"loading":"lazy"} %}</a>{% endif %}
+{% if not compact and cardImage %}<div class="story-image" aria-hidden="true">{% picture "assets/fragments/" + cardImage, "", [400,800], "(min-width:900px) 360px, 100vw", {"loading":"lazy"} %}</div>{% endif %}
 <div class="story-copy"><p class="eyebrow">{{ e.data.rubric | lower }} <span>· {{ e.data.file }}</span></p>
-<h3><a href="{{ e.url | url }}">{{ e | storyTitle }}</a></h3><p>{{ e | storyExcerpt }}</p>
-<a class="read-link" href="{{ e.url | url }}" aria-label="Read {{ e | storyTitle }}">Read entry</a></div></article>
+<h3>{{ e | storyTitle }}</h3><p>{{ e | storyExcerpt }}</p>
+</div></a>

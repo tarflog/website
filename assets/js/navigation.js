@@ -13,6 +13,7 @@
     updateMotion();
   });
   const header = document.querySelector('.site-header');
+  new ResizeObserver(() => { document.documentElement.style.setProperty('--header-height', header.getBoundingClientRect().height + 'px'); }).observe(header);
   const menu = document.querySelector('.menu-button');
   const nav = document.querySelector('#site-nav');
   const narrow = matchMedia('(max-width:1050px)');
@@ -24,7 +25,10 @@
   const sizeMenu = () => { menu.hidden = !narrow.matches; setMenu(false); };
   sizeMenu();
   narrow.addEventListener('change', sizeMenu);
-  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true'; setMenu(open);
+    if (open) nav.querySelector('a').focus();
+  });
   nav.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
   document.addEventListener('click', event => { if (!header.contains(event.target)) setMenu(false); });
   document.addEventListener('keydown', event => {
@@ -53,10 +57,13 @@
     query.focus();
     query.select();
   };
-  document.querySelectorAll('[data-open-search]').forEach(link => link.addEventListener('click', event => {
+  document.querySelectorAll('[data-open-search]').forEach(link => {
+    link.setAttribute('aria-haspopup', 'dialog'); link.setAttribute('aria-controls', 'site-search');
+    link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); showSearch(link);
-  }));
+    });
+  });
   document.querySelector('[data-open-search] kbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
   document.addEventListener('keydown', event => {
     if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey && !dialog.open) {
@@ -121,10 +128,28 @@
       return url.origin === location.origin && (url.pathname === root || [root + 'archive/', root + 'case/', root + 'start/'].some(path => url.pathname.startsWith(path)));
     } catch { return false; }
   };
+  const positionKey = 'tarf-return-position';
+  const restorePosition = () => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(positionKey));
+      if (!saved || saved.from !== location.href || document.querySelector('[aria-busy="true"]')) return;
+      sessionStorage.removeItem(positionKey);
+      requestAnimationFrame(() => {
+        const source = [...document.querySelectorAll('a[href]')].find(link => new URL(link.href).pathname === saved.sourceTarget);
+        source?.focus({preventScroll:true});
+        window.scrollTo(0, Number.isFinite(saved.y) ? saved.y : 0);
+      });
+    } catch {}
+  };
+  window.addEventListener('pageshow', restorePosition);
+  document.addEventListener('tarf:results-rendered', restorePosition);
+  restorePosition();
   const previous = readOrigin(), back = document.querySelector('[data-reading-return]');
   if (back && previous?.to === location.pathname && validOrigin(previous)) {
     back.href = previous.from; back.textContent = previous.label; back.hidden = false;
     back.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      try { sessionStorage.setItem(positionKey, JSON.stringify(previous)); } catch {}
       if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && document.referrer === back.href && history.length > 1) {
         event.preventDefault(); history.back();
       }
@@ -136,15 +161,15 @@
     const target = new URL(link.href);
     if (target.origin !== location.origin || !/\/log\/[^/]+\/$/.test(target.pathname)) return;
     let record;
-    if (dialog.contains(link)) record = { from: searchURL().href, label: 'Back to search results' };
+    if (dialog.contains(link)) record = { from: searchURL().href, label: 'Back to search results', y: 0 };
     else if (/\/log\//.test(location.pathname)) record = previous?.to === location.pathname && validOrigin(previous) ? previous : null;
     else {
-      const label = /\/case\//.test(location.pathname) ? 'Back to this case file' : /\/start\//.test(location.pathname) ? 'Back to Start here'
+      const label = /\/case\//.test(location.pathname) ? 'Back to this case file' : /\/start\//.test(location.pathname) ? 'Back to the selection'
         : /\/archive\//.test(location.pathname) ? (['q', 'topic', 'sort', 'page'].some(key => new URLSearchParams(location.search).has(key)) ? 'Back to search results' : 'Back to the registry') : 'Back to the log';
-      record = { from: location.href, label };
+      record = { from: location.href, label, y: window.scrollY };
     }
     if (record && validOrigin(record)) {
-      try { sessionStorage.setItem(storageKey, JSON.stringify({ ...record, to: target.pathname })); } catch {}
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ ...record, sourceTarget: record.sourceTarget || target.pathname, to: target.pathname })); } catch {}
     }
   });
 })();

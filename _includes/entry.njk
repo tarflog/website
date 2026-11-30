@@ -1,19 +1,38 @@
 ---
 layout: base.njk
 ---
-<main class="wrap reading-page"><a class="return-link read-link" data-reading-return hidden></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ '/archive/' | url }}">All entries</a><span>/</span>{% if caseFile %}<a href="{{ ('/case/' + caseFile.key + '/') | url }}">{{ caseFile.subject }}</a><span>/</span>{% endif %}<span aria-current="page">{{ file }}</span></nav>
-<header class="reading-heading"><div class="reading-file"><p class="eyebrow">{{ rubric | lower }} · {{ file }}</p><span class="stamp small">{{ "Sealed" if rubric == "RESTRICTED" else "Declassified" }}</span></div><h1>{{ display_title or topic or file }}</h1><div class="reading-meta"><time datetime="{{ declassified | isoDate }}">Published {{ declassified | isoDate }}</time><span>Observation {{ day }}</span>{% if caseFile %}<a href="{{ ('/case/' + caseFile.key + '/') | url }}">{{ caseFile.subject }}</a>{% endif %}</div></header>
-<article class="reading-body" aria-label="Story">    <div class="body text">
-      {% if redact %}{{ content | replace(redact, '<span class="redacted">' + redact + '</span>') | safe }}
-      {% else %}{{ content | safe }}{% endif %}
-    </div>
-
-{% if illustration %}<figure class="reading-illustration">{% picture "assets/fragments/" + illustration, illustration_alt or ("Illustration for " + file), [400,800,1200], "(min-width:800px) 760px, 100vw", {"loading":"lazy"} %}{% if illustration_caption %}<figcaption>{{ illustration_caption }}</figcaption>{% endif %}</figure>{% endif %}
-</article><p class="observer-signature">— Tarf <span>Filed from Earth.</span></p>
-<section class="continue-reading"><p class="eyebrow">Keep reading</p>{% if caseFile %}{% set siblings = collections.log | inCase(caseFile) | otherStories(page.url) %}{% if siblings.length %}<h2>From the same case file.</h2>{% endif %}<div class="story-grid">{% for e in siblings %}{% if e.url != page.url %}{% set compact = true %}{% include "story-card.njk" %}{% endif %}{% endfor %}</div><a class="read-link" href="{{ ('/case/' + caseFile.key + '/') | url }}">Explore {{ caseFile.subject }}</a>{% endif %}
-<nav class="adjacent" aria-label="Adjacent publications">{% for e in collections.log %}{% if e.url == page.url %}{% set older = collections.log[loop.index0 + 1] %}{% if older %}<a href="{{ older.url | url }}"><span class="eyebrow">Earlier publication</span><strong>{{ older | storyTitle }}</strong></a>{% endif %}{% if loop.index0 > 0 %}{% set newer = collections.log[loop.index0 - 1] %}<a href="{{ newer.url | url }}"><span class="eyebrow">Newer publication</span><strong>{{ newer | storyTitle }}</strong></a>{% endif %}{% endif %}{% endfor %}</nav></section>
-{% include "follow.njk" %}
-{% if plate or caseFile.retention %}<details class="appendix"><summary>From the archive · supporting material</summary>{% if plate %}<figure>{% picture "assets/fragments/" + (file | lower) + "-plate.jpg", ("Photographic appendix to " + file), [400,800], "760px", {"loading":"lazy"} %}<figcaption>Photographic appendix · {{ file }}</figcaption></figure>{% endif %}{% if caseFile %}<a class="read-link" href="{{ ('/case/' + caseFile.key + '/') | url }}">View the complete case file</a>{% endif %}</details>{% endif %}
-{% if video %}<p><a class="read-link" href="{{ video }}">Watch the motion record</a></p>{% endif %}
-<p class="correspondence">Material withheld? <a href="mailto:{{ site.email }}?subject={{ ('Declassification request — ' + file) | urlencode }}">Request declassification by email</a>.</p>
-<p class="about-note">These are the field notes of Tarf, an alien observer living on Earth. <a href="{{ '/subject/' | url }}">Meet the observer</a>.</p></main>
+{% set adjacent = collections.log | publicationNeighbours(page.url) %}
+<main class="wrap reading-page">
+  <a class="return-link read-link" data-reading-return hidden></a>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ '/archive/' | url }}">Archive</a><span>/</span>{% if caseFile %}<a href="{{ ('/case/' + caseFile.key + '/') | url }}">{{ caseFile.topic or caseFile.subject }}</a><span>/</span>{% endif %}<span aria-current="page">{{ file }}</span></nav>
+  <header class="reading-heading">
+    <div class="reading-file"><p class="eyebrow">{{ rubric | lower }} · {{ file }}</p><span class="stamp small">{{ "Sealed" if rubric == "RESTRICTED" else "Declassified" }}</span></div>
+    <h1>{{ display_title or topic or file }}</h1>
+    <div class="reading-meta"><time datetime="{{ declassified | isoDate }}">Published {{ declassified | isoDate }}</time><span>Observation {{ day }}</span></div>
+  </header>
+  <article class="reading-body" aria-label="Story">
+    <div class="body text">{% if redact %}{{ content | replace(redact, '<span class="redacted" role="img" aria-label="Redacted">' + redact + '</span>') | safe }}{% else %}{{ content | safe }}{% endif %}</div>
+    {% if illustration %}<figure class="reading-illustration">{% picture "assets/fragments/" + illustration, illustration_alt or ("Illustration for " + file), [400,800,1200], "(min-width:800px) 760px, 100vw", {"loading":"lazy"} %}{% if illustration_caption %}<figcaption>{{ illustration_caption }}</figcaption>{% endif %}</figure>{% endif %}
+    {% if plate %}
+      {% if illustration %}<details class="appendix"><summary>Additional photograph</summary>{% endif %}
+      <figure class="reading-illustration photo-record">{% picture "assets/fragments/" + (file | lower) + "-plate.jpg", ("Photographic appendix to " + (topic or file)), [400,800], "(min-width:800px) 560px, 100vw", {"loading":"lazy"} %}<figcaption>Photographic appendix · {{ file }}</figcaption></figure>
+      {% if illustration %}</details>{% endif %}
+    {% endif %}
+    {% if video %}<a class="read-link" href="{{ video }}">Watch the motion record</a>{% endif %}
+  </article>
+  <p class="observer-signature">— Tarf <span>Filed from Earth.</span></p>
+  <p class="about-note">From the field notes of Tarf, an alien observer living on Earth. <a href="{{ '/subject/' | url }}">Meet the observer</a>.</p>
+  {% if redact or rubric == 'RESTRICTED' or caseFile.retention %}<p class="correspondence">Material withheld? <a href="mailto:{{ site.email }}?subject={{ ('Declassification request — ' + file) | urlencode }}">Request declassification by email</a>.</p>{% endif %}
+  <section class="continue-reading" aria-label="Continue reading">
+    {% if caseFile %}
+      {% set siblings = collections.log | inCase(caseFile) | otherStories(page.url, [adjacent.older.url, adjacent.newer.url]) %}
+      {% if siblings.length %}<h2>Related entries</h2><div class="story-grid">{% for e in siblings %}{% set compact = true %}{% include "story-card.njk" %}{% endfor %}</div>{% endif %}
+      <a class="read-link" href="{{ ('/case/' + caseFile.key + '/') | url }}">Case file · {{ caseFile.topic or caseFile.subject }}</a>
+    {% endif %}
+    <nav class="adjacent" aria-label="Publication order">
+      {% if adjacent.older %}<a href="{{ adjacent.older.url | url }}"><span class="eyebrow">Previous publication</span><strong>{{ adjacent.older | storyTitle }}</strong></a>{% endif %}
+      {% if adjacent.newer %}<a href="{{ adjacent.newer.url | url }}"><span class="eyebrow">Next publication</span><strong>{{ adjacent.newer | storyTitle }}</strong></a>{% endif %}
+    </nav>
+  </section>
+  {% set compactFollow = true %}{% include "follow.njk" %}
+</main>

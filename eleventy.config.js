@@ -74,7 +74,11 @@ module.exports = async function (cfg) {
     const text = String(e.data.page.rawInput || "").replace(/<[^>]*>/g, "").replace(/\s+/g," ").trim();
     return text.length <= 160 ? text : text.slice(0,160).replace(/\s+\S*$/, "") + "…";
   });
-  cfg.addFilter("otherStories", (entries, url) => entries.filter(e => e.url !== url).slice(0,3));
+  cfg.addFilter("otherStories", (entries, url, excluded = []) => entries.filter(e => e.url !== url && !excluded.includes(e.url)).slice(0,2));
+  cfg.addFilter("publicationNeighbours", (entries, url) => {
+    const i = entries.findIndex(e => e.url === url);
+    return i < 0 ? {} : { older: entries[i + 1], newer: entries[i - 1] };
+  });
   cfg.addFilter("inCase", (entries, c) => entries.filter(e => c.fragments.includes(e.page.fileSlug)));
   cfg.addFilter("selectedStories", (entries, ids) => ids.map(id => entries.find(e => e.page.fileSlug === id)).filter(Boolean));
   cfg.addFilter("searchIndex", entries => entries.map(e => ({url:e.url, file:e.data.file, day:Number(e.data.day), title:e.data.display_title || e.data.topic || e.data.file, text:String(e.data.page.rawInput || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(), date:new Date(e.data.declassified).toISOString().slice(0,10), cases:Object.keys(e.data.cases || {}).filter(k => e.data.cases[k].fragments.includes(e.page.fileSlug))})));

@@ -21,7 +21,8 @@
     query.value = q; sort.value = sorting;
     const filtering = !!(q || sorting !== 'name' || params.has('page'));
     results.hidden = !filtering; initial.hidden = filtering; list.replaceChildren(); pages.replaceChildren();
-    if (!filtering) return;
+    if (!filtering) { results.removeAttribute('aria-busy'); document.dispatchEvent(new Event('tarf:results-rendered')); return; }
+    results.setAttribute('aria-busy', 'true');
     status.textContent = 'Finding case files…';
     try {
       const data = await load(); if (run !== generation) return;
@@ -42,10 +43,11 @@
       for (const [label, number] of [['Previous page', current - 1], ['Next page', current + 1]]) {
         if (number < 1 || number > total) continue;
         const link = element('a', label, 'button secondary'), url = new URL(location.href); url.searchParams.set('page', number); link.href = url;
-        link.addEventListener('click', event => { event.preventDefault(); history.pushState(null, '', url); render(); results.scrollIntoView(); });
+        link.addEventListener('click', async event => { event.preventDefault(); history.pushState(null, '', url); await render(); status.tabIndex = -1; status.focus({preventScroll:true}); results.scrollIntoView(); });
         pages.append(link);
       }
     } catch { if (run === generation) status.textContent = 'The catalogue could not load. Try Find again, or reset to browse the case files.'; }
+    finally { if (run === generation) { results.removeAttribute('aria-busy'); document.dispatchEvent(new Event('tarf:results-rendered')); } }
   };
   const navigate = url => {
     if (location.pathname !== new URL(form.action).pathname) { location.href = url; return; }
@@ -59,6 +61,7 @@
   });
   sort.addEventListener('change', () => form.requestSubmit());
   document.querySelector('#reset-cases').addEventListener('click', () => { navigate(new URL(form.action)); query.focus(); });
+  query.addEventListener('search', () => { if (!query.value.trim()) form.requestSubmit(); });
   window.addEventListener('popstate', render);
   window.addEventListener('pageshow', event => { if (event.persisted) render(); });
   render();

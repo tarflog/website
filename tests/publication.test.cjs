@@ -26,7 +26,7 @@ test('all generated internal page and asset links resolve',()=>{
 test('homepage renders five distinct recent entries inside their own section',()=>{
  const html=fs.readFileSync('_site/index.html','utf8');
  const recent=html.split('<div class="recent-list">')[1].split('<aside class="log-sidebar">')[0];
- const urls=[...recent.matchAll(/<h3><a href="([^"]+)">/g)].map(m=>m[1]);
+ const urls=[...recent.matchAll(/<a href="([^"]+)"[^>]*class="story-card(?:\s|")/g)].map(m=>m[1]);
  const expected=JSON.parse(fs.readFileSync('_site/search.json')).slice(1,6).map(e=>e.url);
  assert.deepEqual(urls,expected);
  assert.equal((html.match(/class="story-card/g)||[]).length,5);
@@ -66,4 +66,15 @@ test('case directory counts and dates are derived only from published entries',(
   assert(links.length<=20);urls.push(...links);
  }
  assert.deepEqual(urls,cases.map(item=>`/case/${item.key}/`));
+});
+
+test('every entry offers distinct continuation destinations without linking to itself',()=>{
+ const entries=JSON.parse(fs.readFileSync('_site/search.json'));
+ for(const entry of entries){
+  const html=fs.readFileSync(path.join('_site',entry.url,'index.html'),'utf8');
+  const section=html.split('<section class="continue-reading"')[1].split('</section>')[0];
+  const urls=[...section.matchAll(/href="(\/log\/[^\"]+)"/g)].map(match=>match[1]);
+  assert.equal(urls.length,new Set(urls).size,entry.file);
+  assert(!urls.includes(entry.url),entry.file);
+ }
 });
