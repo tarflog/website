@@ -38,6 +38,19 @@
     const activeFilters = Number(!!selectedTopic) + Number(sorting !== (q ? 'relevance' : 'newest'));
     form.querySelector('.active-filter-count').textContent = activeFilters ? ` · ${activeFilters} active` : '';
     order.querySelector('[value="relevance"]').disabled = !q;
+    const chips = document.querySelector('#active-filters'); chips.replaceChildren();
+    for (const [key, label] of [['q', q ? `Search: ${q}` : ''], ['topic', selectedTopic ? topic.selectedOptions[0].textContent : ''], ['sort', sorting !== (q ? 'relevance' : 'newest') ? order.selectedOptions[0].textContent : '']]) {
+      if (!label) continue;
+      const button = text('button', '', 'filter-chip'); button.type = 'button';
+      button.setAttribute('aria-label', `Remove ${label}`);
+      const cross = text('span', '×'); cross.setAttribute('aria-hidden', 'true'); button.append(text('span', label), cross);
+      button.addEventListener('click', () => {
+        const url = new URL(location.href); url.searchParams.delete(key); url.searchParams.delete('page');
+        if (key === 'q' && url.searchParams.get('sort') === 'relevance') url.searchParams.delete('sort');
+        navigate(url); (key === 'q' ? query : filterPanel.open ? (key === 'topic' ? topic : order) : filterPanel.querySelector('summary')).focus();
+      }); chips.append(button);
+    }
+    chips.hidden = !chips.children.length;
     list.replaceChildren(); pages.replaceChildren();
     const filtering = !!(q || selectedTopic || sorting !== 'newest' || params.has('page'));
     results.hidden = !filtering; defaultView.hidden = filtering;
@@ -46,33 +59,75 @@
     status.textContent = 'Searching the log…';
     try {
       const data = await load(); if (run !== generation) return;
-      const terms = normalize(q).split(/\s+/).filter(Boolean);
+      const terms = normalize(q).match(/[\p{L}\p{N}]+/gu) || [];
       const matches = sortEntries(find(data, q, selectedTopic), sorting);
       const count = matches.length, total = Math.max(1, Math.ceil(count / 20));
       const current = Math.min(total, Math.max(1, Math.floor(Number(params.get('page')) || 1)));
       const label = q ? ` for “${q}”` : selectedTopic ? ` · ${topic.selectedOptions[0].textContent}` : '';
-      status.textContent = count ? `${count} ${count === 1 ? 'entry' : 'entries'}${label} · ${order.selectedOptions[0].textContent.toLowerCase()} · page ${current} of ${total}.`
+      status.textContent = count ? `${(current - 1) * 20 + 1}–${Math.min(current * 20, count)} of ${count} ${count === 1 ? 'entry' : 'entries'}${label} · page ${current} of ${total}.`
         : `No entries found${label}. Try fewer words, another case file, or reset the filters.`;
       for (const entry of matches.slice((current - 1) * 20, current * 20)) {
-        const article = text('article', '', 'result'), meta = text('p', `${entry.file} · Published ${entry.date}`, 'eyebrow');
-        const heading = text('h2', ''), link = text('a', entry.title); link.href = entry.url; heading.append(link);
+        const article = text('article', '', 'result archive-entry');
+        const link = text('a', '', 'archive-entry-link'); link.href = entry.url;
+        const meta = text('div', '', 'entry-meta'), date = text('time', new Date(entry.date).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
+        date.dateTime = entry.date; meta.append(text('span', entry.file), date);
+        const copy = text('div', '', 'entry-copy'), heading = text('h2', entry.title);
+        heading.id = 'filtered-entry-' + entry.file; link.setAttribute('aria-labelledby', heading.id);
         const first = normalize(entry.text).indexOf(terms[0] || ''), start = Math.max(0, first - 65);
-        const excerpt = (start ? '…' : '') + entry.text.slice(start, start + 220) + (entry.text.length > start + 220 ? '…' : '');
-        article.append(meta, heading, text('p', excerpt));
+        const excerpt = (start ? '…' : '') + entry.text.slice(start, start + 160) + (entry.text.length > start + 160 ? '…' : '');
+        const description = text('p', excerpt);
+        // Render matches as text nodes: a pasted query can never become markup.
+        if (q) {
+          const tokens = normalize(q).match(/[\p{L}\p{N}]+/gu) || [];
+          for (const element of [heading, description]) {
+            const value = element.textContent; element.replaceChildren();
+            for (const part of value.split(/([\p{L}\p{N}]+)/gu)) {
+              element.append(tokens.includes(normalize(part)) ? text('mark', part) : document.createTextNode(part));
+            }
+          }
+        }
+        copy.append(heading, description); link.append(meta, copy);
+        if (entry.thumbnail) {
+          const image = document.createElement('img'); image.className = 'entry-thumbnail'; image.src = entry.thumbnail;
+          image.alt = ''; image.width = 120; image.height = 90; image.loading = 'lazy'; image.decoding = 'async'; link.append(image);
+        }
+        const arrow = text('span', '→', 'entry-arrow'); arrow.setAttribute('aria-hidden', 'true'); link.append(arrow);
+        article.append(link);
         for (const key of entry.cases) {
           const option = [...topic.options].find(option => option.value === key);
           if (!option) continue;
-          const caseLink = text('a', `Case file · ${option.textContent.replace(/ \(\d+\)$/, '')}`, 'result-case');
+          const caseLink = text('a', option.textContent.replace(/ \(\d+\)$/, '') + ' →', 'result-case');
           caseLink.href = new URL('../case/' + key + '/', form.action); article.append(caseLink);
         }
         list.append(article);
       }
-      for (const [label, number] of [['Previous page', current - 1], ['Next page', current + 1]]) {
-        if (number < 1 || number > total) continue;
-        const link = text('a', label, 'button secondary'), url = new URL(location.href); url.searchParams.set('page', number); link.href = url;
-        link.addEventListener('click', async event => { event.preventDefault(); history.pushState(null, '', url); await render(); status.tabIndex = -1; status.focus({preventScroll:true}); results.scrollIntoView(); });
-        pages.append(link);
+      const pageLink = (label, number, cls) => {
+        const link = text('a', label, cls), url = new URL(location.href);
+        url.searchParams.set('page', number); link.href = url;
+        link.addEventListener('click', async event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault(); history.pushState(null, '', url); await render();
+          status.tabIndex = -1; status.focus({preventScroll:true}); results.scrollIntoView();
+        });
+        return link;
+      };
+      if (count && total > 1) {
+        if (current > 1) pages.append(pageLink('Previous page', current - 1, 'button secondary page-direction'));
+        const numbers = text('div', '', 'page-numbers');
+        for (let n = 1; n <= total; n++) {
+          if (n === 1 || n === total || Math.abs(n - current) <= 1) {
+            const item = n === current ? text('span', String(n)) : pageLink(String(n), n);
+            item.setAttribute('aria-label', `Page ${n}`);
+            if (n === current) item.setAttribute('aria-current', 'page');
+            numbers.append(item);
+          } else if (Math.abs(n - current) === 2) {
+            const gap = text('span', '…', 'page-gap'); gap.setAttribute('aria-hidden', 'true'); numbers.append(gap);
+          }
+        }
+        pages.append(numbers);
+        if (current < total) pages.append(pageLink('Next page', current + 1, 'button secondary page-direction'));
       }
+
     } catch {
       if (run === generation) status.textContent = 'Search could not load. Submit again to retry, or reset the filters to browse the published entries.';
     } finally {
@@ -91,7 +146,12 @@
     if (order.value !== (q ? 'relevance' : 'newest')) url.searchParams.set('sort', order.value);
     navigate(url);
   });
-  query.addEventListener('input', () => { order.querySelector('[value="relevance"]').disabled = !query.value.trim(); order.value = query.value.trim() ? 'relevance' : 'newest'; });
+  query.addEventListener('input', () => {
+    const hasQuery = !!query.value.trim();
+    order.querySelector('[value="relevance"]').disabled = !hasQuery;
+    if (!hasQuery && order.value === 'relevance') order.value = 'newest';
+    else if (hasQuery && !new URLSearchParams(location.search).has('q') && !new URLSearchParams(location.search).has('sort')) order.value = 'relevance';
+  });
   topic.addEventListener('change', () => form.requestSubmit());
   order.addEventListener('change', () => form.requestSubmit());
   document.querySelector('#clear-search').addEventListener('click', () => { navigate(new URL(form.action)); query.focus(); });

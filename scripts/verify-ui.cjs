@@ -66,7 +66,7 @@ async function check(name, work) {
       assert(await page.locator('#archive-default').isVisible());
       await go('/archive/?q=the');
       await page.locator('#results-list h2').first().waitFor();
-      const choice = page.locator('#results-list h2 a').nth(8);
+      const choice = page.locator('#results-list .archive-entry-link').nth(8);
       await choice.scrollIntoViewIfNeeded();
       const position = await page.evaluate(() => scrollY);
       await choice.click();
@@ -79,6 +79,36 @@ async function check(name, work) {
       assert.equal(await page.locator('#results-list .result').count(), 20);
       await page.reload();
       await page.waitForFunction(() => document.querySelector('#result-status').textContent.includes('page 2'));
+    });
+    await check('Archive refinements: independent filters, page jumps, previews and match highlighting', async () => {
+      await go('/archive/?q=star&sort=oldest');
+      await page.locator('#results-list h2').first().waitFor();
+      assert(await page.locator('#results-list mark').count() > 0);
+      assert(await page.locator('#results-list img').count() > 0);
+      assert(await page.locator('#results-list .archive-entry-link').evaluateAll(links => links.every(link => !link.querySelector('a,button'))));
+      assert(await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map(e => e.id); return new Set(ids).size === ids.length; }));
+      await page.locator('#query').fill('the');
+      await page.locator('#archive-search').getByRole('button', {name:'Search',exact:true}).click();
+      await page.waitForFunction(() => document.querySelector('#result-status').textContent.includes('for “the”'));
+      assert.equal(await page.locator('#sort-order').inputValue(), 'oldest');
+      const lastPage = page.locator('#result-pages .page-numbers a').last();
+      const destination = await lastPage.getAttribute('href'); await lastPage.click();
+      await page.waitForURL(destination);
+      await page.waitForFunction(() => document.activeElement.id === 'result-status');
+      assert(await page.locator('#results-list .archive-entry').count() <= 20);
+      await page.getByRole('button', {name:'Remove Search: the',exact:true}).click();
+      await page.waitForFunction(() => document.querySelector('#results-list h2'));
+      assert.equal(new URL(page.url()).searchParams.get('sort'), 'oldest');
+      assert(!new URL(page.url()).searchParams.has('page'));
+      await page.getByRole('button', {name:'Remove Oldest published',exact:true}).click();
+      assert(await page.locator('#archive-default').isVisible());
+      await page.setViewportSize({width:390,height:844});
+      await go('/archive/?q=the&topic=pyramids');
+      await page.locator('#results-list h2').first().waitFor();
+      await page.getByRole('button', {name:'Remove Pyramids of Giza (3)',exact:true}).click();
+      assert.equal(await page.evaluate(() => document.activeElement.tagName), 'SUMMARY');
+      assert.equal(new URL(page.url()).searchParams.get('q'), 'the');
+      await page.setViewportSize({width:1440,height:1000});
     });
     await check('Case directory uses the same title as the opened case; reading links are unique', async () => {
       await go('/archive/cases/?q=Antarctica');

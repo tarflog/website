@@ -1,6 +1,7 @@
 ---
 layout: base.njk
 title: Case files
+nav: archive
 pagination:
   data: casePages
   size: 20
@@ -8,8 +9,9 @@ pagination:
 permalink: "/archive/cases/{% if pagination.pageNumber > 0 %}{{ pagination.pageNumber + 1 }}/{% endif %}"
 ---
 <main class="wrap archive-page case-catalog" data-case-index="{{ '/case-index.json' | url }}">
-  <header class="page-heading"><p class="eyebrow">{{ casePages.length }} dossiers in the registry</p><h1>Case files.</h1><p>Related fragments, filed together. Some cases contain several entries; others are just beginning. Not every observation belongs to a case.</p></header>
-  <nav class="archive-tabs" aria-label="Registry views"><a href="{{ '/archive/' | url }}">All entries <span>{{ collections.log.length }}</span></a><a href="{{ '/archive/cases/' | url }}" aria-current="page">Case files <span>{{ casePages.length }}</span></a></nav>
+  {% include "archive-heading.njk" %}
+  <nav class="archive-tabs" aria-label="Registry views"><a href="{{ '/archive/' | url }}">All entries</a><a href="{{ '/archive/cases/' | url }}" aria-current="page">Case files <span>{{ casePages.length }}</span></a></nav>
+  <p class="case-intro">Case files bring related observations together. Open a file to read its published entries.</p>
   <form id="case-search" action="{{ '/archive/cases/' | url }}" class="case-search" role="search" hidden><div><label for="case-query">Find a case file</label><input id="case-query" name="q" type="search" placeholder="A name, place, or subject…" autocomplete="off"></div><div><label for="case-sort">Sort cases</label><select id="case-sort" name="sort"><option value="name">Name A–Z</option><option value="updated">Latest publication</option><option value="entries">Most entries</option></select></div><button type="submit" class="button">Find</button></form>
   <div id="case-results" hidden><div class="section-heading"><p class="catalog-summary" id="case-status" role="status" aria-live="polite"></p><button type="button" id="reset-cases" class="text-button">Reset</button></div><div id="case-result-list" class="case-directory"></div><nav id="case-pages" class="pagination" aria-label="Filtered case pages"></nav></div>
   <div id="case-default"><p class="catalog-summary">{{ casePages.length }} case files · name A–Z · page {{ pagination.pageNumber + 1 }} of {{ pagination.pages.length }}</p><div class="case-directory">{% for c in catalogCases %}<a class="case-row" href="{{ ('/case/' + c.key + '/') | url }}"><div><h2>{{ c.catalogTitle }}</h2><p>{{ c.note }}</p></div><span class="case-row-meta"><strong>{{ c.publishedCount }} {% if c.publishedCount == 1 %}entry{% else %}entries{% endif %}</strong><span>Latest {{ c.latestPublication }}</span></span></a>{% endfor %}</div><nav class="pagination" aria-label="Case file pages">{% if pagination.href.previous %}<a class="button secondary" href="{{ pagination.href.previous | url }}">Previous page</a>{% endif %}<span>Page {{ pagination.pageNumber + 1 }} of {{ pagination.pages.length }}</span>{% if pagination.href.next %}<a class="button secondary" href="{{ pagination.href.next | url }}">Next page</a>{% endif %}</nav></div>

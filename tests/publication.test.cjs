@@ -12,7 +12,7 @@ test('search entries correspond to generated pages and contain only released con
  const entries=JSON.parse(fs.readFileSync('_site/search.json'));
  assert(entries.length>100);
  assert.equal(new Set(entries.map(e=>e.url)).size,entries.length);
- for(const e of entries){assert(e.title && e.text && e.file);assert(fs.existsSync(path.join('_site',e.url,'index.html')));assert(new Date(e.date)<=new Date());assert(!e.text.includes('---\nday:'));}
+ for(const e of entries){assert(e.title && e.text && e.file);assert(fs.existsSync(path.join('_site',e.url,'index.html')));assert(new Date(e.date)<=new Date());assert(!e.text.includes('---\nday:'));if(e.thumbnail){assert(e.thumbnail.startsWith('/assets/gen/'));assert(fs.existsSync(path.join('_site',e.thumbnail)));}}
 });
 test('all generated internal page and asset links resolve',()=>{
  const root=path.resolve('_site'), missing=[];
@@ -44,7 +44,7 @@ test('paginated registry includes every released entry exactly once',()=>{
  const urls=[];
  for(let page=1;page<=Math.ceil(index.length/20);page++){
   const html=fs.readFileSync(`_site/archive/entries/${page===1?'':page+'/'}index.html`,'utf8');
-  const entries=[...html.matchAll(/<h2><a href="([^"]+)">/g)].map(match=>match[1]);
+  const entries=[...html.matchAll(/<a class="archive-entry-link" href="([^"]+)"/g)].map(match=>match[1]);
   assert(entries.length<=20);
   urls.push(...entries);
  }

@@ -51,6 +51,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tarf-reading-mode')||'night';document.documentElement.dataset.motion=localStorage.getItem('tarf-motion')||'auto'}catch(e){}</script>
 <link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}">
 <link rel="stylesheet" href="{{ '/assets/css/navigation.css' | url }}">
+{% if nav == "archive" %}<link rel="stylesheet" href="{{ '/assets/css/archive.css' | url }}">{% endif %}
 <script src="{{ '/assets/js/search-index.js' | url }}" defer></script>
 <script src="{{ '/assets/js/reader.js' | url }}" defer></script>
 <script src="{{ '/assets/js/navigation.js' | url }}" defer></script>
