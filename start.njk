@@ -9,12 +9,12 @@ description: "New to Tarf’s observation log? Meet the observer through three s
   <header class="start-heading"><div><p class="eyebrow">An introduction to the observation log</p><h1>A stranger here.<br><em>For four thousand years.</em></h1><p>Tarf came to Earth to observe. He is still here. These are his field notes: encounters, discoveries, complaints, and things he did not expect to care about.</p><p class="start-guidance">Start with any of these three fragments. There is no required reading order.</p></div><div class="start-inscription"><span class="stamp">Reader access · open</span><p>“Dogs identify me immediately. All of them. Every time.”</p><span class="eyebrow">From TL-0619 · Dogs</span></div></header>
   <section class="starter-entries" aria-label="Three fragments to begin with">
     {% asyncEach e in collections.log | selectedStories(editorial.start) %}
-    <article class="starter-entry corner">
+    <a class="starter-entry corner" href="{{ e.url | url }}" aria-labelledby="starter-title-{{ loop.index }}">
       <div class="starter-meta"><span class="starter-number">0{{ loop.index }}</span><span class="eyebrow">{{ e.data.file }}</span></div>
       {% set starterImage = e.data.illustration or ((e.data.file | lower) + '-plate.jpg') %}
-      <a class="starter-image" href="{{ e.url | url }}" tabindex="-1" aria-hidden="true">{% picture "assets/fragments/" + starterImage, "", [400,800], "(min-width:1000px) 360px, 100vw", {"loading":"lazy"} %}</a>
-      <div class="starter-copy"><h2><a href="{{ e.url | url }}">{{ e | storyTitle }}</a></h2><p>{% if e.data.file == 'TL-0619' %}On being recognised — and not reported.{% elif e.data.file == 'TL-3480' %}On losing sight of home.{% else %}On taking the long way back.{% endif %}</p><a class="read-link" href="{{ e.url | url }}">Read {{ e | storyTitle }}</a></div>
-    </article>
+      <div class="starter-image" aria-hidden="true">{% picture "assets/fragments/" + starterImage, "", [400,800], "(min-width:1000px) 360px, 100vw", {"loading":"lazy"} %}</div>
+      <div class="starter-copy"><h2 id="starter-title-{{ loop.index }}">{{ e | storyTitle }}</h2><p>{% if e.data.file == 'TL-0619' %}On being recognised — and not reported.{% elif e.data.file == 'TL-3480' %}On losing sight of home.{% else %}On taking the long way back.{% endif %}</p></div>
+    </a>
     {% endeach %}
   </section>
   <section class="next-paths"><div><p class="eyebrow">Where to go next</p><h2>Follow your curiosity.</h2></div><a href="{{ '/archive/cases/' | url }}"><strong>Follow a case file</strong><span>Connected observations, collected in case files.</span></a><a href="{{ '/archive/' | url }}"><strong>Read the latest entries</strong><span>Every published fragment, newest first.</span></a><a href="{{ '/subject/' | url }}"><strong>Meet Tarf</strong><span>The dossier on the observer himself.</span></a></section>

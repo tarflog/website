@@ -64,17 +64,17 @@ body.search-open {overflow:hidden}
 .start-inscription p:not(.eyebrow) {font:italic 1.7rem/1.55 var(--serif);color:var(--text);margin:30px 0 20px}
 .start-inscription>.eyebrow {font-size:.6875rem}
 .starter-entries {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.starter-entry {display:flex;flex-direction:column;position:relative;border:1px solid var(--line);background:var(--panel)}
+.starter-entry {display:flex;flex-direction:column;position:relative;border:1px solid var(--line);background:var(--panel);text-decoration:none}
+.starter-entry:hover,.starter-entry:focus-visible {border-color:var(--star);color:var(--text)}
+.starter-entry:hover h2,.starter-entry:focus-visible h2 {text-decoration-color:var(--star)}
 .starter-meta {display:flex;justify-content:space-between;align-items:center;padding:18px 22px}
 .starter-number {font:1rem var(--mono);color:var(--star)}
 .starter-meta .eyebrow {font-size:.75rem}
 .starter-image {display:block;margin:0 10px}
 .starter-image img {aspect-ratio:16/10;object-fit:cover}
 .starter-copy {padding:24px;display:flex;flex-direction:column;align-items:start;flex:1}
-.starter-copy h2 {font-size:1.8rem}
-.starter-copy h2 a {text-decoration:none}
-.starter-copy p {font-size:1rem;color:var(--muted);margin:16px 0 24px}
-.starter-copy .read-link {margin-top:auto}
+.starter-copy h2 {font-size:1.8rem;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px;text-decoration-thickness:1px}
+.starter-copy p {font-size:1rem;color:var(--muted);margin:16px 0 0}
 .next-paths {display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:28px;margin-top:56px;padding-top:36px;border-top:1px solid var(--line)}
 .next-paths h2 {font-size:1.8rem;margin-top:12px}
 .next-paths .eyebrow {font-size:.6875rem}
