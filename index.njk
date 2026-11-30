@@ -54,33 +54,47 @@ eleventyComputed:
 <main class="wrap feed">
 
   {% if latest %}
-  <article class="doc corner latest">
+  <article class="doc corner latest{% if latest.data.illustration %} illustrated{% endif %}">
     <div>
       <div class="file"><span><span class="label">LATEST FRAGMENT</span></span><span class="stamp small">{% if latest.data.rubric == 'RESTRICTED' %}Sealed{% else %}Declassified{% endif %}</span></div>
       <p class="day"><b>FRAGMENT {{ latest.data.file }}</b> · {{ latest.data.rubric }}</p>
       <p class="dateline">LOG DAY {{ latest.data.day }}</p>
+      {% if latest.data.illustration %}
+      <figure class="entry-illustration">
+        {% picture "assets/fragments/" + latest.data.illustration, latest.data.illustration_alt or ("Illustration for fragment " + latest.data.file), [400, 800, 1200], "(min-width:901px) 1000px, 100vw", { "loading": "lazy" } %}
+        <figcaption>Illustration{% if latest.data.illustration_caption %} · {{ latest.data.illustration_caption }}{% endif %}</figcaption>
+      </figure>
+      {% endif %}
       <div class="body">
         {% if latest.data.redact %}{{ latest.content | replace(latest.data.redact, '<span class="redacted">' + latest.data.redact + '</span>') | safe }}
         {% else %}{{ latest.content | safe }}{% endif %}
       </div>
       <div class="foot"><span>DECLASSIFIED {{ latest.data.declassified | isoDate }}</span><a href="{{ latest.url | url }}">FULL ENTRY →</a></div>
     </div>
+    {% if not latest.data.illustration %}
     <a class="poster{% if not latest.data.plate %} noplate{% endif %}" href="{{ latest.url | url }}" aria-label="Open the latest entry">
       {% if latest.data.plate %}{% picture "assets/fragments/" + (latest.data.file | lower) + "-plate.jpg", "", [400, 800], "(min-width:901px) 300px, 100vw", { "aria-hidden": "true" } %}{% endif %}
       <span class="rec"><i></i>REC · LOG DAY {{ latest.data.day }}</span>
       <span class="hudline"><span>FRAGMENT</span><span>{{ latest.data.file }}</span></span>
     </a>
+    {% endif %}
   </article>
   {% endif %}
 
   <div class="grid">
     {% for e in entries.slice(1, 12) %}
-    <article class="doc corner {% if e.data.rubric == 'INCIDENT' %}incident{% endif %}{% if e.data.plate %} plated{% endif %}">
-      {% if e.data.plate %}{% picture "assets/fragments/" + (e.data.file | lower) + "-plate.jpg", "", [400, 800], "(min-width:901px) 520px, 100vw", { "class": "plate", "aria-hidden": "true", "loading": "lazy" } %}{% endif %}
+    <article class="doc corner {% if e.data.rubric == 'INCIDENT' %}incident{% endif %}{% if e.data.plate and not e.data.illustration %} plated{% endif %}">
+      {% if e.data.plate and not e.data.illustration %}{% picture "assets/fragments/" + (e.data.file | lower) + "-plate.jpg", "", [400, 800], "(min-width:901px) 520px, 100vw", { "class": "plate", "aria-hidden": "true", "loading": "lazy" } %}{% endif %}
       {% if e.data.rubric == 'RESTRICTED' %}<span class="stamp small stamp-over">Sealed</span>{% endif %}
       {% if e.data.incident %}<div class="file"><span>INCIDENT № {{ e.data.incident | pad2 }}</span></div>{% endif %}
       <p class="day"><b>FRAGMENT {{ e.data.file }}</b> · {{ e.data.rubric }}</p>
       <p class="dateline">LOG DAY {{ e.data.day }}</p>
+      {% if e.data.illustration %}
+      <figure class="entry-illustration">
+        <a href="{{ e.url | url }}">{% picture "assets/fragments/" + e.data.illustration, e.data.illustration_alt or ("Illustration for fragment " + e.data.file), [400, 800, 1200], "(min-width:901px) 520px, 100vw", { "loading": "lazy" } %}</a>
+        <figcaption>Illustration{% if e.data.illustration_caption %} · {{ e.data.illustration_caption }}{% endif %}</figcaption>
+      </figure>
+      {% endif %}
       {% set lede = e.content | striptags | truncate(180) %}
       <div class="body">
         <p>{% if e.data.redact %}{{ lede | replace(e.data.redact, '<span class="redacted">' + e.data.redact + '</span>') | safe }}{% else %}{{ lede | safe }}{% endif %}</p>

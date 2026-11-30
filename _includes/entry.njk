@@ -22,6 +22,12 @@ layout: base.njk
     <p class="subject">SUBJECT · {% if hasCasePage %}<a href="{{ ('/case/' + caseFile.key + '/') | url }}">{{ caseFile.subject }}</a>{% else %}{{ caseFile.subject }}{% endif %}</p>
     {% endif %}
     <p class="dateline">LOG DAY {{ day }}</p>
+    {% if illustration %}
+    <figure class="entry-illustration">
+      {% picture "assets/fragments/" + illustration, illustration_alt or ("Illustration for fragment " + file), [400, 800, 1200], "(min-width:800px) 760px, 100vw", { "loading": "lazy" } %}
+      <figcaption>Illustration{% if illustration_caption %} · {{ illustration_caption }}{% endif %}</figcaption>
+    </figure>
+    {% endif %}
     <div class="body text">
       {% if redact %}{{ content | replace(redact, '<span class="redacted">' + redact + '</span>') | safe }}
       {% else %}{{ content | safe }}{% endif %}

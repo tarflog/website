@@ -21,7 +21,12 @@ eleventyExcludeFromCollections: true
     <guid isPermaLink="true">{{ site.url }}{{ e.url }}</guid>
     <category>{{ e.data.rubric }}</category>
     <pubDate>{{ e.data.declassified | rssDate }}</pubDate>
+    {% if e.data.illustration %}
+    {% set feedContent %}<figure><img src="{{ site.url }}/assets/fragments/{{ e.data.illustration }}" alt="{{ e.data.illustration_alt or ('Illustration for fragment ' + e.data.file) }}"><figcaption>Illustration{% if e.data.illustration_caption %} · {{ e.data.illustration_caption }}{% endif %}</figcaption></figure>{{ e.content | safe }}{% endset %}
+    <description>{{ feedContent | forceescape }}</description>
+    {% else %}
     <description>{{ e.content | striptags }}</description>
+    {% endif %}
   </item>
   {%- endfor %}
 </channel>
