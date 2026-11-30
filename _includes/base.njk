@@ -48,9 +48,13 @@
 <link rel="preload" href="{{ '/assets/fonts/IBMPlexSerif-Regular.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ '/assets/fonts/IBMPlexMono-Regular.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ '/assets/fonts/IBMPlexMono-SemiBold.woff2' | url }}" as="font" type="font/woff2" crossorigin>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('tarf-reading-mode')||'night'}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tarf-reading-mode')||'night';document.documentElement.dataset.motion=localStorage.getItem('tarf-motion')||'auto'}catch(e){}</script>
 <link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}">
+<link rel="stylesheet" href="{{ '/assets/css/navigation.css' | url }}">
+<script src="{{ '/assets/js/search-index.js' | url }}" defer></script>
 <script src="{{ '/assets/js/reader.js' | url }}" defer></script>
+<script src="{{ '/assets/js/navigation.js' | url }}" defer></script>
+<script src="{{ '/assets/js/catalog.js' | url }}" defer></script>
 
 {% set orgId = site.url + '/#organization' -%}
 {% set websiteId = site.url + '/#website' -%}
@@ -123,17 +127,19 @@
       TARF<span class="brand-dot">·</span>LOG
     </a>
     <nav id="site-nav" aria-label="Main navigation">
-      <a href="{{ '/' | url }}" aria-label="The log — stories" {% if nav == 'log' %}aria-current="page"{% endif %}>The log</a>
-      <a href="{{ '/archive/' | url }}" aria-label="Registry — archive" {% if nav == 'archive' %}aria-current="page"{% endif %}>Registry</a>
-      <a href="{{ '/subject/' | url }}" aria-label="Dossier — about Tarf" {% if nav == 'subject' %}aria-current="page"{% endif %}>Dossier</a>
-      <a href="{{ '/channels/' | url }}" aria-label="Channels — follow Tarf" {% if nav == 'channels' %}aria-current="page"{% endif %}>Channels</a>
+      <a href="{{ '/start/' | url }}" {% if nav == 'start' %}aria-current="page"{% endif %}><span>Start here</span><small aria-hidden="true">Three ways into the log</small></a>
+      <a href="{{ '/archive/' | url }}" {% if page.url == '/archive/' or '/archive/entries/' in page.url or file %}aria-current="{{ 'location' if file else 'page' }}"{% endif %}><span>All entries</span><small aria-hidden="true">{{ collections.log.length }} published fragments</small></a>
+      <a href="{{ '/archive/cases/' | url }}" {% if '/archive/cases/' in page.url or c.key %}aria-current="{{ 'location' if c.key else 'page' }}"{% endif %}><span>Case files</span><small aria-hidden="true">Related entries, filed together</small></a>
+      <a href="{{ '/subject/' | url }}" {% if nav == 'subject' %}aria-current="page"{% endif %}><span>About Tarf</span><small aria-hidden="true">The observer’s dossier</small></a>
+      <a href="{{ '/channels/' | url }}" {% if nav == 'channels' %}aria-current="page"{% endif %}><span>Follow</span><small aria-hidden="true">Receive new fragments</small></a>
     </nav>
     <div class="header-tools">
-      <a class="search-shortcut" href="{{ '/archive/#archive-search' | url }}" aria-label="Search the archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
+      <a class="search-shortcut" data-open-search href="{{ '/archive/#archive-search' | url }}" aria-label="Search the log"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></a>
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
     </div>
   </div>
 </header>
+{% include "search-dialog.njk" %}
 {{ content | replace('<main ', '<main id="main" ') | safe }}
 <footer class="site-footer">
   <svg style="display:none" aria-hidden="true">
@@ -155,7 +161,7 @@
       </nav>
       <a class="cats" href="{{ '/cats/' | url }}">cats</a>
     </div>
-    <div class="footer-bottom"><p class="disclaimer">Tarf — Observation Log is a work of fiction.</p><button class="theme-button" type="button" hidden>Paper mode</button></div>
+    <div class="footer-bottom"><p class="disclaimer">Tarf — Observation Log is a work of fiction.</p><div class="footer-controls"><button class="motion-button" type="button" hidden>Pause animation</button><button class="theme-button" type="button" hidden>Paper mode</button></div></div>
   </div>
 </footer>
 {% if site.cfBeacon and not environment.localPreview %}<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ site.cfBeacon }}"}'></script>{% endif %}

@@ -16,4 +16,11 @@ const isDeclassified = (slug) => {
 module.exports = Object.entries(cases)
 
   .filter(([, c]) => (c.fragments || []).some(isDeclassified))
-  .map(([key, c]) => ({ key, ...c }));
+  .map(([key, c]) => {
+    const dates = c.fragments.filter(isDeclassified).map(slug => {
+      const raw = fs.readFileSync(path.join(LOG, `${slug}.md`), "utf8");
+      return raw.match(/^declassified:\s*(\S+)/m)[1];
+    }).sort();
+    return { key, ...c, catalogTitle: c.topic || c.subject, publishedCount: dates.length, latestPublication: dates[dates.length - 1] };
+  })
+  .sort((a, b) => a.catalogTitle.localeCompare(b.catalogTitle, 'en'));

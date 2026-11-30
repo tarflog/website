@@ -14,6 +14,7 @@ eleventyComputed:
 ---
 
 <main class="wrap dossier casepage">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ '/archive/cases/' | url }}">Case files</a><span>/</span><span aria-current="page">{{ c.subject }}</span></nav>
   <div class="head">
     <h1>{{ c.subject }}</h1>
     <span class="stamp small">{{ c.status or ("Partial" if c.retention else "Open") }}</span>
@@ -73,5 +74,5 @@ eleventyComputed:
     <a class="btn" href="mailto:{{ site.email }}?subject={{ ('Declassification request — ' + c.subject) | urlencode }}&amp;body={{ ('Case: ' + c.subject + '\nRequested: ') | urlencode }}">Request by email</a>
   </section>
 
-  <p class="registry-link"><a href="{{ '/archive/' | url }}">Explore other topics</a></p>
+  <p class="registry-link"><a href="{{ '/archive/cases/' | url }}">Explore other case files</a></p>
 </main>

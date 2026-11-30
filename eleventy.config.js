@@ -77,7 +77,8 @@ module.exports = async function (cfg) {
   cfg.addFilter("otherStories", (entries, url) => entries.filter(e => e.url !== url).slice(0,3));
   cfg.addFilter("inCase", (entries, c) => entries.filter(e => c.fragments.includes(e.page.fileSlug)));
   cfg.addFilter("selectedStories", (entries, ids) => ids.map(id => entries.find(e => e.page.fileSlug === id)).filter(Boolean));
-  cfg.addFilter("searchIndex", entries => entries.map(e => ({url:e.url, file:e.data.file, title:e.data.display_title || e.data.topic || e.data.file, text:String(e.data.page.rawInput || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(), date:new Date(e.data.declassified).toISOString().slice(0,10), cases:Object.keys(e.data.cases || {}).filter(k => e.data.cases[k].fragments.includes(e.page.fileSlug))})));
+  cfg.addFilter("searchIndex", entries => entries.map(e => ({url:e.url, file:e.data.file, day:Number(e.data.day), title:e.data.display_title || e.data.topic || e.data.file, text:String(e.data.page.rawInput || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(), date:new Date(e.data.declassified).toISOString().slice(0,10), cases:Object.keys(e.data.cases || {}).filter(k => e.data.cases[k].fragments.includes(e.page.fileSlug))})));
+  cfg.addFilter("caseCatalog", cases => cases.map(c => ({key:c.key,title:c.catalogTitle,subject:c.subject,note:c.note || "",count:c.publishedCount,date:c.latestPublication})));
   cfg.addFilter("dayNum", (n) => String(n).padStart(4, "0"));
   cfg.addFilter("pad2", (n) => String(n).padStart(2, "0"));
   cfg.addFilter("isoDate", (d) => new Date(d).toISOString().slice(0, 10));

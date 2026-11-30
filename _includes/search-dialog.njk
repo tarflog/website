@@ -1,0 +1,10 @@
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-heading" data-search-index="{{ '/search.json' | url }}">
+  <div class="search-dialog-heading"><div><p class="eyebrow">Registry search · {{ collections.log.length }} fragments</p><h2 id="search-heading">Find something in the log.</h2></div><button type="button" class="search-close" aria-label="Close search">Close <span aria-hidden="true">×</span></button></div>
+  <form action="{{ '/archive/' | url }}" method="get" class="quick-search-form" role="search">
+    <label for="quick-query">A subject, a remembered phrase, a file number</label>
+    <div class="search-row"><input id="quick-query" name="q" type="search" placeholder="Try “Biscuit” or “TL-1488”" autocomplete="off" autofocus><button class="button" type="submit">Search</button></div>
+  </form>
+  <div class="search-suggestions"><p class="eyebrow">A few threads to pull</p><div><button type="button" data-search-query="dogs">Dogs</button><button type="button" data-search-query="pyramids">Pyramids</button><button type="button" data-search-query="star">The home star</button></div></div>
+  <div class="quick-results" hidden><p class="quick-status" role="status" aria-live="polite"></p><nav class="quick-result-list" aria-label="Matching entries"></nav><a class="read-link all-results" hidden>View all results</a></div>
+  <div class="search-dialog-footer"><a href="{{ '/archive/cases/' | url }}">Browse case files</a><span><kbd>Esc</kbd> to close</span></div>
+</dialog>

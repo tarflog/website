@@ -8,4 +8,8 @@ pagination:
   alias: entries
 permalink: "/archive/entries/{% if pagination.pageNumber > 0 %}{{ pagination.pageNumber + 1 }}/{% endif %}"
 ---
-<main class="wrap archive-page"><header class="page-heading"><p class="eyebrow">The complete log</p><h1>All entries.</h1><p>Newest publications first. The observation numbers follow their own order.</p></header><div class="archive-tabs"><a href="{{ '/archive/' | url }}">By topic & search</a><a href="{{ '/archive/entries/' | url }}" aria-current="page">All entries</a></div><div class="result-list">{% for e in entries %}<article class="result"><div><p class="eyebrow">{{ e.data.file }} · {{ e.data.declassified | isoDate }}</p><h2><a href="{{ e.url | url }}">{{ e | storyTitle }}</a></h2><p>{{ e | storyExcerpt }}</p></div></article>{% endfor %}</div><nav class="pagination" aria-label="Archive pages">{% if pagination.href.previous %}<a class="button secondary" href="{{ pagination.href.previous | url }}">Previous page</a>{% endif %}<span>Page {{ pagination.pageNumber + 1 }} of {{ pagination.pages.length }}</span>{% if pagination.href.next %}<a class="button secondary" href="{{ pagination.href.next | url }}">Next page</a>{% endif %}</nav></main>
+{% set initialPage = pagination.pageNumber + 1 %}
+{% set totalPages = pagination.pages.length %}
+{% set previousPage = pagination.href.previous %}
+{% set nextPage = pagination.href.next %}
+{% include "registry-body.njk" %}

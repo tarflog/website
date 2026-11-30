@@ -15,7 +15,7 @@ description: "The field notes of Tarf, an alien observer stationed on Earth for 
         <div class="observatory-copy">
           <h1 id="log-title">Observation log.<br><em>Earth.</em></h1>
           <p class="hero-premise">Four thousand years on assignment.<br>The assignment was described as “limited”.</p>
-          <div class="actions"><a class="button" href="{{ latest.url | url }}">Read latest entry</a><a class="button secondary" href="{{ '/archive/' | url }}">Explore registry</a></div>
+          <div class="actions"><a class="button" href="{{ latest.url | url }}">Read latest entry</a><a class="button secondary" href="{{ '/archive/cases/' | url }}">Browse case files</a></div>
           <p class="hero-quote">“{{ site.quotes[collections.log.length % site.quotes.length] }}”<span>— Tarf</span></p>
         </div>
         <div class="origin-chart">
@@ -24,28 +24,29 @@ description: "The field notes of Tarf, an alien observer stationed on Earth for 
           <div class="chart-meta"><span>Sector 07-K</span><span>Filed as “the Crab”</span></div>
         </div>
       </div>
-      <div class="observatory-bottom"><p class="glyph-line"><span aria-hidden="true">Γ·λ⊢∩⊐⊙∧＋Ĺ·χ∥—Ⅰ⊙Ν</span><small>Subject script · untranslated</small></p><p class="declassified-count"><strong>{{ collections.log.length }}</strong><span>fragments<br>declassified</span></p></div>
+      <div class="observatory-bottom"><p class="glyph-line"><span aria-hidden="true">Γ·λ⊢∩⊐⊙∧＋Ĺ·χ∥—Ⅰ⊙Ν</span><small>Subject script · untranslated</small></p><p class="declassified-count"><strong>{{ collections.log.length }}<span class="caret" aria-hidden="true"></span></strong><span>fragments<br>declassified</span></p></div>
     </div>
   </section>
   <div class="wrap log-content">
-    <nav class="section-index" aria-label="Explore this page"><a href="#latest">Latest fragment</a><a href="#recent">Recent entries</a><a href="#start">First visit?</a><a href="#subjects">Case files</a></nav>
+    <nav class="section-index" aria-label="Reading shortcuts"><a href="#latest">Latest fragment</a><a href="#recent">Recent entries</a><a href="{{ '/start/' | url }}">Start here</a><a href="#subjects">Case files</a></nav>
     {% if latest %}
     <section class="latest-release section" id="latest" aria-labelledby="latest-heading">
       <div class="section-heading"><p class="eyebrow">Latest fragment</p><span class="release-date">Declassified {{ latest.data.declassified | isoDate }}</span></div>
-      <article class="featured-fragment corner{% if not latest.data.illustration %} text-only{% endif %}">
-        <div class="featured-copy"><p class="eyebrow">{{ latest.data.file }} <span>· {{ latest.data.rubric | lower }}</span></p><h2 id="latest-heading"><a href="{{ latest.url | url }}">{{ latest | storyTitle }}</a></h2><p class="featured-excerpt">{{ latest | storyExcerpt }}</p><a class="read-link" href="{{ latest.url | url }}" aria-label="Read {{ latest | storyTitle }}">Open the fragment</a><p class="file-label">Observation {{ latest.data.day }} <span class="stamp small">Declassified</span></p></div>
-        {% if latest.data.illustration %}<figure class="featured-image"><a href="{{ latest.url | url }}" aria-label="View {{ latest | storyTitle }}">{% picture "assets/fragments/" + latest.data.illustration, latest.data.illustration_alt or ("Illustration for " + latest.data.file), [600,1000], "(min-width:900px) 560px, 100vw", {"loading":"lazy"} %}</a>{% if latest.data.illustration_caption %}<figcaption>{{ latest.data.illustration_caption }}</figcaption>{% endif %}</figure>{% endif %}
+      {% set featuredImage = latest.data.illustration or ((latest.data.file | lower) + '-plate.jpg' if latest.data.plate else '') %}
+      <article class="featured-fragment corner{% if not featuredImage %} text-only{% endif %}">
+        <div class="featured-copy"><p class="eyebrow">{{ latest.data.file }} <span>· {{ latest.data.rubric | lower }}</span></p><h2 id="latest-heading"><a href="{{ latest.url | url }}">{{ latest | storyTitle }}</a></h2><p class="featured-excerpt">{{ latest | storyExcerpt }}</p><a class="read-link" href="{{ latest.url | url }}" aria-label="Read {{ latest | storyTitle }}">Open the fragment</a><p class="file-label">Observation {{ latest.data.day }} <span class="stamp small">{{ "Sealed" if latest.data.rubric == "RESTRICTED" else "Declassified" }}</span></p></div>
+        {% if featuredImage %}<figure class="featured-image"><a href="{{ latest.url | url }}" aria-label="View {{ latest | storyTitle }}">{% picture "assets/fragments/" + featuredImage, latest.data.illustration_alt or ("Illustration for " + latest.data.file), [600,1000], "(min-width:900px) 560px, 100vw", {"loading":"lazy"} %}</a>{% if latest.data.illustration_caption %}<figcaption>{{ latest.data.illustration_caption }}</figcaption>{% endif %}</figure>{% endif %}
       </article>
     </section>
     {% endif %}
     <div class="log-columns">
-      <section id="recent" class="recent-log"><div class="section-heading"><h2>Recent entries</h2><a class="read-link" href="{{ '/archive/entries/' | url }}">Full registry</a></div><div class="recent-list">{% asyncEach e in collections.log.slice(1,6) %}{% set compact = false %}{% include "story-card.njk" %}{% endeach %}</div></section>
+      <section id="recent" class="recent-log"><div class="section-heading"><h2>Recent entries</h2><a class="read-link" href="{{ '/archive/' | url }}">Full registry</a></div><div class="recent-list">{% asyncEach e in collections.log.slice(1,6) %}{% set compact = false %}{% include "story-card.njk" %}{% endeach %}</div></section>
       <aside class="log-sidebar">
         <section class="access-note corner"><p class="eyebrow">Access note · appended by the subject</p><p>This log is internal. It becomes public without my participation. A complaint has been filed. The Council has not responded.</p><p>Since you are reading it anyway: the entries are accurate, the numbering is not sequential, and I will not discuss <span class="redacted">the cats</span>.</p><span class="signature">— Tarf</span></section>
-        <section class="first-visit" id="start"><p class="eyebrow">First visit to the archive?</p><h2>Meet the observer.</h2><p class="sidebar-intro">Three fragments to begin with. Read them in any order.</p><div class="introductions">{% for e in collections.log | selectedStories(editorial.start) %}<article><p class="eyebrow">{{ e.data.file }}</p><h3><a href="{{ e.url | url }}">{{ e | storyTitle }}</a></h3></article>{% endfor %}</div><a class="read-link" href="{{ '/subject/' | url }}">Read the subject dossier</a></section>
+        <section class="first-visit" id="start"><p class="eyebrow">First visit to the archive?</p><h2>Meet the observer.</h2><p class="sidebar-intro">Three fragments to begin with. Read them in any order.</p><div class="introductions">{% for e in collections.log | selectedStories(editorial.start) %}<article><p class="eyebrow">{{ e.data.file }}</p><h3><a href="{{ e.url | url }}">{{ e | storyTitle }}</a></h3></article>{% endfor %}</div><a class="read-link" href="{{ '/start/' | url }}">Find your first fragment</a></section>
       </aside>
     </div>
-    <section class="section case-selection" id="subjects"><div class="section-heading"><div><p class="eyebrow">Cross-referenced material</p><h2>Case files</h2></div><a class="read-link" href="{{ '/archive/' | url }}">Browse all subjects</a></div><div class="topic-grid">{% for key in editorial.featuredTopics %}{% for c in casePages %}{% if c.key == key %}<a class="topic-card" href="{{ ('/case/' + c.key + '/') | url }}"><span class="folder-tab" aria-hidden="true"></span><span class="eyebrow">{{ (collections.log | inCase(c)).length }} published fragments</span><h3>{{ c.subject }}</h3><p>{{ c.note or 'Observations collected under one subject.' }}</p><span class="topic-status">{{ c.status or 'Open file' }}</span></a>{% endif %}{% endfor %}{% endfor %}</div></section>
+    <section class="section case-selection" id="subjects"><div class="section-heading"><div><p class="eyebrow">Cross-referenced material</p><h2>Case files</h2></div><a class="read-link" href="{{ '/archive/cases/' | url }}">All case files</a></div><div class="topic-grid">{% for key in editorial.featuredTopics %}{% for c in casePages %}{% if c.key == key %}<a class="topic-card" href="{{ ('/case/' + c.key + '/') | url }}"><span class="folder-tab" aria-hidden="true"></span><span class="eyebrow">{{ (collections.log | inCase(c)).length }} published fragments</span><h3>{{ c.subject }}</h3><p>{{ c.note or 'Observations collected under one subject.' }}</p><span class="topic-status">{{ c.status or 'Open file' }}</span></a>{% endif %}{% endfor %}{% endfor %}</div></section>
     <figure class="surveillance-appendix">{% picture "assets/img/evidence-queue.jpg", "A very tall figure waits unnoticed among people at a coffee kiosk.", [800,1200], "(min-width:1200px) 1160px, 100vw", {"loading":"lazy"} %}<span class="stamp">Appendix</span><figcaption><span>Surveillance appendix · TL-0012-A</span><span>No witness reports</span></figcaption></figure>
     {% include "follow.njk" %}
   </div>

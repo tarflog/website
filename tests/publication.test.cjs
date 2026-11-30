@@ -38,3 +38,32 @@ test('expedition badge and all six channel icons are preserved in the footer',()
  assert(footer.includes('mailto:tarf.earth@gmail.com'));
  assert(footer.includes('href="/cats/"'));
 });
+
+test('paginated registry includes every released entry exactly once',()=>{
+ const index=JSON.parse(fs.readFileSync('_site/search.json'));
+ const urls=[];
+ for(let page=1;page<=Math.ceil(index.length/20);page++){
+  const html=fs.readFileSync(`_site/archive/entries/${page===1?'':page+'/'}index.html`,'utf8');
+  const entries=[...html.matchAll(/<h2><a href="([^"]+)">/g)].map(match=>match[1]);
+  assert(entries.length<=20);
+  urls.push(...entries);
+ }
+ assert.deepEqual(urls,index.map(entry=>entry.url));
+});
+test('case directory counts and dates are derived only from published entries',()=>{
+ const index=JSON.parse(fs.readFileSync('_site/search.json'));
+ const cases=JSON.parse(fs.readFileSync('_site/case-index.json'));
+ for(const item of cases){
+  const entries=index.filter(entry=>entry.cases.includes(item.key));
+  assert.equal(item.count,entries.length);
+  assert.equal(item.date,entries.map(entry=>entry.date).sort().at(-1));
+  assert(!('fragments' in item));
+ }
+ const urls=[];
+ for(let page=1;page<=Math.ceil(cases.length/20);page++){
+  const html=fs.readFileSync(`_site/archive/cases/${page===1?'':page+'/'}index.html`,'utf8');
+  const links=[...html.matchAll(/class="case-row" href="([^"]+)"/g)].map(match=>match[1]);
+  assert(links.length<=20);urls.push(...links);
+ }
+ assert.deepEqual(urls,cases.map(item=>`/case/${item.key}/`));
+});

@@ -1,12 +1,11 @@
 ---
 layout: base.njk
 nav: archive
-title: Explore the archive
+title: The complete registry
 permalink: /archive/
 ---
-<main class="wrap archive-page"><header class="page-heading"><p class="eyebrow">The registry · {{ collections.log.length }} published fragments</p><h1>The registry.</h1><p>Declassified observations, collected by subject. Search the log or open a case file.</p></header>
-<form id="archive-search" class="search-form" role="search" hidden><label for="query">Search the log</label><div class="search-row"><input id="query" name="q" type="search" placeholder="A subject, a remembered phrase, a file number…" autocomplete="off"><button class="button" type="submit">Search</button></div><label for="topic-filter" class="filter-label">Within a topic</label><select id="topic-filter" name="topic"><option value="">All subjects</option>{% for c in casePages %}<option value="{{ c.key }}">{{ c.subject }}</option>{% endfor %}</select><p class="search-hint">Try “Biscuit”, “pyramids” or “TL-1488”.</p></form>
-<div class="archive-tabs"><a href="{{ '/archive/' | url }}" aria-current="page">By topic</a><a href="{{ '/archive/entries/' | url }}">All entries</a></div>
-<div id="search-results" hidden><div class="section-heading"><h2>Search results</h2><button type="button" id="clear-search" class="text-button">Clear search</button></div><p id="result-status" role="status" aria-live="polite"></p><div id="results-list" class="result-list"></div><nav id="result-pages" class="pagination" aria-label="Search result pages"></nav></div>
-<div id="archive-default"><div class="topic-grid">{% for c in casePages %}<a class="topic-card" href="{{ ('/case/' + c.key + '/') | url }}"><span class="eyebrow">{{ (collections.log | inCase(c)).length }} published {% if (collections.log | inCase(c)).length == 1 %}entry{% else %}entries{% endif %}</span><h2>{{ c.subject }}</h2>{% if c.note %}<p>{{ c.note }}</p>{% endif %}</a>{% endfor %}</div><div class="end-note"><h2>Looking for something else?</h2><p>Some observations stand alone. Find them in the complete log.</p><a class="button secondary" href="{{ '/archive/entries/' | url }}">Browse every entry</a></div></div>
-<noscript><p>The topic archive and full entry list work without JavaScript. Enable JavaScript to search the text.</p></noscript></main>
+{% set entries = collections.log.slice(0,20) %}
+{% set initialPage = 1 %}
+{% set totalPages = (collections.log.length / 20) | round(0, 'ceil') %}
+{% if totalPages > 1 %}{% set nextPage = '/archive/entries/2/' %}{% endif %}
+{% include "registry-body.njk" %}
