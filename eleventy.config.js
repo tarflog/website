@@ -67,6 +67,7 @@ module.exports = async function (cfg) {
 
   cfg.addPassthroughCopy({ "assets": "assets" });
   cfg.addPassthroughCopy("CNAME");
+  cfg.addFilter('assetExists', src => fs.existsSync(String(src).replace(/^\/+/, '')));
 
   const archiveThumb = async e => {
     const image = e.data.illustration || (e.data.plate ? e.data.file.toLowerCase() + '-plate.jpg' : null);

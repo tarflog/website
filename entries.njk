@@ -2,14 +2,18 @@
 layout: base.njk
 nav: archive
 title: All entries
+description: Browse published observations by Tarf, a non-human field researcher on Earth. Read the log in publication order or explore its case files.
 pagination:
   data: collections.log
   size: 20
   alias: entries
 permalink: "/archive/entries/{% if pagination.pageNumber > 0 %}{{ pagination.pageNumber + 1 }}/{% endif %}"
+eleventyComputed:
+  canonicalPath: "{{ '/archive/' if pagination.pageNumber == 0 else page.url }}"
+  title: "All entries{% if pagination.pageNumber > 0 %} — page {{ pagination.pageNumber + 1 }}{% endif %}"
 ---
 {% set initialPage = pagination.pageNumber + 1 %}
 {% set totalPages = pagination.pages.length %}
-{% set previousPage = pagination.href.previous %}
+{% set previousPage = '/archive/' if pagination.pageNumber == 1 else pagination.href.previous %}
 {% set nextPage = pagination.href.next %}
 {% include "registry-body.njk" %}

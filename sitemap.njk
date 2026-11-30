@@ -5,11 +5,16 @@ eleventyExcludeFromCollections: true
 {%- set latest = collections.log[0].data.declassified -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{%- for path in ["/", "/archive/", "/archive/entries/", "/subject/", "/channels/"] %}
+{%- for path in ["/", "/archive/", "/archive/cases/", "/start/", "/subject/", "/channels/"] %}
   <url>
     <loc>{{ site.url }}{{ path }}</loc>
-    <lastmod>{{ latest | isoDate }}</lastmod>
   </url>
+{%- endfor %}
+{%- for n in range(2, (collections.log.length / 20) | round(0, 'ceil') + 1) %}
+  <url><loc>{{ site.url }}/archive/entries/{{ n }}/</loc></url>
+{%- endfor %}
+{%- for n in range(2, (casePages.length / 20) | round(0, 'ceil') + 1) %}
+  <url><loc>{{ site.url }}/archive/cases/{{ n }}/</loc></url>
 {%- endfor %}
 {%- for e in collections.log %}
   <url>

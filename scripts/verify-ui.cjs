@@ -110,6 +110,28 @@ async function check(name, work) {
       assert.equal(new URL(page.url()).searchParams.get('q'), 'the');
       await page.setViewportSize({width:1440,height:1000});
     });
+    await check('SEO: filter states are noindex; clearing them restores an indexable archive', async () => {
+      await go('/archive/?q=Biscuit');
+      await page.locator('#results-list h2').first().waitFor();
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex,follow');
+      await page.getByRole('button', {name:'Reset filters',exact:true}).click();
+      assert.equal(await page.locator('meta[name="robots"]').count(), 0);
+      await page.goBack();
+      await page.waitForFunction(() => document.querySelector('meta[name="robots"]')?.content === 'noindex,follow');
+      await go('/archive/entries/2/');
+      assert.equal(await page.locator('meta[name="robots"]').count(), 0);
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://tarflog.com/archive/entries/2/');
+      await go('/archive/?page=2');
+      await page.locator('#results-list h2').first().waitFor();
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex,follow');
+      await go('/archive/?utm_source=example');
+      assert.equal(await page.locator('meta[name="robots"]').count(), 0);
+      await go('/archive/cases/?q=Antarctica');
+      await page.locator('#case-result-list h2').waitFor();
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex,follow');
+      await page.getByRole('button', {name:'Reset',exact:true}).click();
+      assert.equal(await page.locator('meta[name="robots"]').count(), 0);
+    });
     await check('Case directory uses the same title as the opened case; reading links are unique', async () => {
       await go('/archive/cases/?q=Antarctica');
       await page.locator('#case-result-list h2').waitFor();

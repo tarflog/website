@@ -34,6 +34,7 @@ jobs:
           restore-keys: image-cache-
       - run: npm ci || npm install
       - run: npx @11ty/eleventy
+      - run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
