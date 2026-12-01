@@ -37,7 +37,7 @@ async function check(name, work) {
     await capture.close();
   };
   try {
-    await check('Homepage: one destination per card; curated selection is optional', async () => {
+    await check('Homepage: one destination per card; no introductory selection', async () => {
       await go('/');
       assert.equal(await page.locator('#site-nav a').count(), 3);
       for (const selector of ['.featured-fragment', '.story-card']) {
@@ -47,11 +47,8 @@ async function check(name, work) {
       assert(page.url().includes('/log/'));
       await page.getByRole('link', { name: 'Back to the log', exact: true }).click();
       await page.waitForURL(origin + '/');
-      await page.locator('.first-visit').getByRole('link', { name: 'View the selection' }).click();
-      assert.equal(await page.locator('.starter-entry').count(), 3);
-      assert.equal(await page.locator('.starter-entries a a').count(), 0);
-      await page.getByRole('link', { name: 'Dogs', exact: true }).click();
-      await page.waitForURL('**/log/tl-0619/');
+      assert.equal(await page.locator('.first-visit, a[href="/start/"]').count(), 0);
+      await go('/log/tl-0619/');
       const photoY = await page.locator('.reading-body .photo-record').evaluate(element => element.getBoundingClientRect().top);
       const followY = await page.locator('.continue-reading').evaluate(element => element.getBoundingClientRect().top);
       assert(photoY < followY);
